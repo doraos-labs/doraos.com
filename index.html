@@ -1,0 +1,2546 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>DoraOS — 开源具身智能机器人操作系统</title>
+<link rel="icon" href="assets/doraos-icon-cobalt.svg">
+<style>
+  :root {
+    /* 品牌核心色 */
+    --color-primary: #2563EB;         /* 主品牌色：Logo 圆环蓝 */
+    --color-primary-text: #2563EB;    /* 品牌色文字（深色模式下自动提亮至 AA 级） */
+    --color-primary-hover: #1D4ED8;   /* 主色悬停态 */
+    --color-primary-active: #1E40AF;  /* 主色按下态 */
+    --color-primary-soft: #EFF6FF;    /* 浅品牌底色：徽章、选中背景 */
+    --color-primary-soft-hover: #DBEAFE;
+    --color-primary-soft-active: #BFDBFE;
+    --color-accent: #06B6D4;          /* 辅助强调色：图表、在线状态点 */
+
+    /* 中性色与画布 */
+    --color-bg-base: #FFFFFF;         /* 主画布、卡片背景 */
+    --color-bg-subtle: #F8FAFC;       /* 次级区块背景、代码块底色 */
+    --color-bg-hover: #F1F5F9;        /* 列表/菜单项悬停背景 */
+    --color-bg-glass: rgba(255, 255, 255, 0.92);
+    --color-border: #E2E8F0;          /* 默认分割线、卡片 1px 描边 */
+    --color-border-hover: #CBD5E1;    /* 边框悬停态 */
+    --color-border-focus: #2563EB;    /* 输入框聚焦边框 */
+    --color-disabled-bg: #CBD5E1;     /* 禁用按钮底色与禁用图标色 */
+
+    /* 文字层级 */
+    --color-text-main: #0F172A;       /* 一级标题、核心数据、Logo 文字色 */
+    --color-text-body: #334155;       /* 正文段落 */
+    --color-text-muted: #64748B;      /* 次要说明、副标题、默认图标 */
+    --color-text-disabled: #94A3B8;   /* 占位符、禁用文字 */
+    --color-text-inverse: #FFFFFF;    /* 主按钮与反白标签文字 */
+
+    /* 链接色 */
+    --color-link: #2563EB;
+    --color-link-hover: #1D4ED8;
+    --color-link-visited: #4338CA;
+
+    /* 语义化状态色（AA 级文字对比配套） */
+    --color-success: #10B981;
+    --color-success-text: #047857;
+    --color-success-bg: #ECFDF5;
+    --color-warning: #F59E0B;
+    --color-warning-text: #B45309;
+    --color-warning-bg: #FFFBEB;
+    --color-error: #EF4444;
+    --color-error-text: #B91C1C;
+    --color-error-bg: #FEF2F2;
+    --color-info: #06B6D4;
+    --color-info-text: #0E7490;
+    --color-info-bg: #ECFEFF;
+
+    /* 阴影与圆角 */
+    --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    --shadow-primary: 0 4px 14px 0 rgba(37, 99, 235, 0.25);
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    /* 排版与布局 */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    --shell: min(1200px, calc(100vw - 64px));
+    --transition: all 0.2s ease;
+  }
+
+  /* 深色模式 Design Tokens（无纯黑、无霓虹发光、全项 WCAG AA ≥ 4.5:1） */
+  [data-theme="dark"] {
+    --color-primary: #2563EB;
+    --color-primary-text: #60A5FA;
+    --color-primary-hover: #3B82F6;
+    --color-primary-active: #1D4ED8;
+    --color-primary-soft: #172554;
+    --color-primary-soft-hover: #1E3A8A;
+    --color-primary-soft-active: #1D4ED8;
+    --color-accent: #22D3EE;
+
+    --color-bg-base: #0F172A;
+    --color-bg-subtle: #1E293B;
+    --color-bg-hover: #273549;
+    --color-bg-glass: rgba(15, 23, 42, 0.90);
+    --color-border: #334155;
+    --color-border-hover: #475569;
+    --color-border-focus: #60A5FA;
+    --color-disabled-bg: #334155;
+
+    --color-text-main: #F8FAFC;
+    --color-text-body: #CBD5E1;
+    --color-text-muted: #94A3B8;
+    --color-text-disabled: #64748B;
+    --color-text-inverse: #FFFFFF;
+
+    --color-link: #60A5FA;
+    --color-link-hover: #93C5FD;
+    --color-link-visited: #A5B4FC;
+
+    --color-success: #34D399;
+    --color-success-text: #6EE7B7;
+    --color-success-bg: #064E3B;
+    --color-warning: #FBBF24;
+    --color-warning-text: #FCD34D;
+    --color-warning-bg: #451A03;
+    --color-error: #F87171;
+    --color-error-text: #FCA5A5;
+    --color-error-bg: #450A0A;
+    --color-info: #22D3EE;
+    --color-info-text: #67E8F9;
+    --color-info-bg: #164E63;
+
+    --shadow-sm: 0 1px 2px 0 rgba(2, 6, 23, 0.28);
+    --shadow-md: 0 4px 10px -1px rgba(2, 6, 23, 0.36);
+    --shadow-primary: 0 4px 14px 0 rgba(37, 99, 235, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background-color: var(--color-bg-base);
+    color: var(--color-text-body);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  body::selection { background: var(--color-primary-soft-hover); color: var(--color-text-main); }
+  h1, h2, h3, h4, p, ul, pre { margin: 0; }
+  h1, h2, h3 { color: var(--color-text-main); }
+  img { display: block; max-width: 100%; }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; transition: var(--transition); }
+  a { transition: var(--transition); }
+
+  /* 文字链接规范 */
+  .text-link {
+    color: var(--color-link);
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: var(--transition);
+  }
+  .text-link:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .text-link:visited { color: var(--color-link-visited); }
+
+  /* 图标规范 */
+  .icon {
+    color: var(--color-text-muted);
+    transition: var(--transition);
+    flex: none;
+  }
+  .icon-btn:hover .icon, .dev-link-card:hover .icon { color: var(--color-primary); }
+  .icon-active { color: var(--color-primary); }
+  .icon-disabled { color: var(--color-disabled-bg); }
+
+  .shell { width: var(--shell); max-width: 100%; margin-inline: auto; }
+  .hero-grid > *, .sec-head > *, .arch-grid > *, .dev-grid > *, .cobrand-row > *, .role-body > * { min-width: 0; }
+
+  .mono, .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* ---- 按钮体系规范 ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-sm); }
+
+  /* 主按钮 Primary Button */
+  .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+    border-color: var(--color-primary);
+  }
+  .btn-primary:hover {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    box-shadow: var(--shadow-primary);
+  }
+  .btn-primary:active {
+    background: var(--color-primary-active);
+    border-color: var(--color-primary-active);
+    box-shadow: none;
+  }
+  .btn-primary:disabled {
+    background: var(--color-disabled-bg);
+    border-color: var(--color-disabled-bg);
+    color: var(--color-text-inverse);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* 次按钮 Secondary Button */
+  .btn-secondary {
+    background: var(--color-bg-base);
+    color: var(--color-text-main);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-secondary:hover {
+    background: var(--color-bg-subtle);
+    border-color: var(--color-border-hover);
+  }
+  .btn-secondary:active {
+    background: var(--color-bg-hover);
+    border-color: var(--color-border-hover);
+  }
+  .btn-secondary:disabled {
+    background: var(--color-bg-subtle);
+    color: var(--color-text-disabled);
+    border-color: var(--color-border);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* 浅色按钮 Soft Button */
+  .btn-soft {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+    border-color: transparent;
+  }
+  .btn-soft:hover { background: var(--color-primary-soft-hover); }
+  .btn-soft:active { background: var(--color-primary-soft-active); }
+
+  /* 输入框规范 */
+  .input {
+    height: 44px;
+    padding: 0 14px;
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-main);
+    font-size: 14px;
+    outline: none;
+    transition: var(--transition);
+    width: 100%;
+  }
+  .input::placeholder { color: var(--color-text-disabled); }
+  .input:hover { border-color: var(--color-border-hover); }
+  .input:focus {
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+  }
+  .input:disabled {
+    background: var(--color-bg-subtle);
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  /* 卡片通用规范 */
+  .card {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+  }
+  .card:hover {
+    border-color: var(--color-border-hover);
+    box-shadow: var(--shadow-md);
+  }
+  .card.is-selected { border-color: var(--color-primary); }
+
+  /* ---- 顶栏 Topbar ---- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .topbar-inner {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand { display: inline-flex; align-items: center; flex: none; text-decoration: none; }
+  .brand img { height: 26px; width: auto; }
+
+  .nav { display: flex; align-items: center; gap: 4px; }
+  .nav a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+  }
+  .nav a:hover { color: var(--color-text-main); background: var(--color-bg-hover); }
+  .nav a.active { color: var(--color-primary); background: var(--color-primary-soft); }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-base);
+    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .icon-toggle:hover { background: var(--color-bg-subtle); border-color: var(--color-border-hover); color: var(--color-text-main); }
+  .icon-toggle:active { background: var(--color-bg-hover); }
+  .icon-sun { display: none; }
+  [data-theme="dark"] .icon-sun { display: block; }
+  [data-theme="dark"] .icon-moon { display: none; }
+  .lang-btn {
+    min-width: 44px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-base);
+    color: var(--color-text-main);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .lang-btn:hover { background: var(--color-bg-subtle); border-color: var(--color-border-hover); }
+  .lang-btn:active { background: var(--color-bg-hover); }
+
+  .menu-btn {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-base);
+    color: var(--color-text-main);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .menu-btn:hover { background: var(--color-bg-subtle); border-color: var(--color-border-hover); }
+
+  /* 移动端抽屉菜单 */
+  .mobile-drawer {
+    display: none;
+    position: fixed;
+    inset: 64px 0 0 0;
+    z-index: 45;
+    background: var(--color-bg-base);
+    padding: 24px 20px 32px;
+    flex-direction: column;
+    justify-content: space-between;
+    border-top: 1px solid var(--color-border);
+  }
+  .mobile-drawer.open { display: flex; }
+  .drawer-nav { display: flex; flex-direction: column; gap: 4px; }
+  .drawer-nav a {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-main);
+    text-decoration: none;
+    padding: 14px 12px;
+    border-radius: var(--radius-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .drawer-nav a:hover { background: var(--color-bg-hover); color: var(--color-primary); }
+  .drawer-nav a span { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted); }
+  .drawer-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+
+  /* ---- 区块背景节奏（60% 白底/浅灰留白交替） ---- */
+  .band-base { background: var(--color-bg-base); }
+  .band-subtle {
+    background: var(--color-bg-subtle);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .section { padding: 92px 0; }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    margin-bottom: 44px;
+    flex-wrap: wrap;
+  }
+  .sec-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    max-width: 720px;
+    text-wrap: balance;
+  }
+  .sec-desc {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+    max-width: 440px;
+  }
+
+  /* ---- 1. HERO ---- */
+  .hero { padding: 64px 0 56px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: 52px;
+    align-items: center;
+  }
+  .hero-badge-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px 5px 12px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    margin-bottom: 24px;
+  }
+  .hero-badge-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--color-text-body);
+  }
+  .license-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-primary-text);
+    background: var(--color-primary-soft);
+    border-radius: var(--radius-full);
+    padding: 2px 10px;
+  }
+  .hero-title {
+    font-size: clamp(36px, 4.2vw, 54px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    color: var(--color-text-main);
+  }
+  .hero-title em {
+    font-style: normal;
+    color: var(--color-primary-text);
+  }
+  .hero-slogan {
+    margin-top: 22px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-main);
+    padding-left: 14px;
+    border-left: 3px solid var(--color-primary);
+    line-height: 1.45;
+  }
+  .hero-slogan .s-sep { color: var(--color-border-hover); font-weight: 400; }
+  .hero-lead {
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--color-text-body);
+    max-width: 500px;
+  }
+  .hero-lead strong { color: var(--color-text-main); font-weight: 600; }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .hero-ctas .text-link { padding: 8px 6px; font-size: 14px; }
+  .hero-repo-bar {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-width: 100%;
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+  }
+  .repo-src-tabs {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--color-bg-base);
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    flex: none;
+  }
+  .repo-src-btn {
+    min-height: 24px;
+    padding: 0 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .repo-src-btn:hover { color: var(--color-text-main); background: var(--color-bg-hover); }
+  .repo-src-btn.active { background: var(--color-primary-soft); color: var(--color-primary-text); }
+  .hero-repo-bar code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-text-body);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .hero-repo-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .footer-mail-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-link);
+    font-size: 13.5px;
+    text-align: left;
+  }
+  .footer-mail-btn:hover { color: var(--color-link-hover); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---- HERO RIGHT: 极简亮色南北向交互架构图 ---- */
+  .ns-panel {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 20px 22px 18px;
+  }
+  .ns-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .ns-head-title {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+  /* 胶囊型导航 Tab */
+  .pill-tabs {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--color-bg-subtle);
+    padding: 3px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+  }
+  .pill-tab {
+    min-height: 28px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: var(--transition);
+  }
+  .pill-tab:hover { color: var(--color-text-main); background: var(--color-bg-hover); }
+  .pill-tab.active {
+    color: var(--color-primary-text);
+    background: var(--color-primary-soft);
+  }
+
+  .ns-axis-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+  }
+  .node-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .node-pill {
+    min-height: 50px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-base);
+    color: var(--color-text-body);
+    border-radius: var(--radius-md);
+    padding: 8px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: var(--transition);
+  }
+  .node-pill strong { font-size: 12.5px; font-weight: 600; color: var(--color-text-main); line-height: 1.25; }
+  .node-pill small { font-size: 10px; color: var(--color-text-muted); line-height: 1.2; }
+  .node-pill:hover {
+    border-color: var(--color-border-hover);
+    background: var(--color-bg-subtle);
+  }
+  .node-pill.active {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
+  .node-pill.active strong { color: var(--color-primary-text); }
+  .node-pill.active small { color: var(--color-primary-text); }
+
+  /* 简洁无霓虹方向流 SVG */
+  .trace-svg {
+    width: 100%;
+    height: 36px;
+    display: block;
+    overflow: visible;
+  }
+  .trace-idle {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 4;
+  }
+  .trace-active {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 2;
+  }
+  .trace-flow {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.75;
+    stroke-dasharray: 5 19;
+    stroke-linecap: round;
+    animation: traceFlow 1.5s linear infinite;
+  }
+  .trace-arrow {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .trace-arrow-first { animation: arrowPulseFirst 2.2s linear infinite; }
+  .trace-arrow-second { animation: arrowPulseSecond 2.2s linear infinite; }
+  @keyframes traceFlow {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes arrowPulseFirst {
+    0%, 38%, 62%, 100% { opacity: 0.65; }
+    48%, 52% { opacity: 1; }
+  }
+  @keyframes arrowPulseSecond {
+    0%, 84% { opacity: 0.65; }
+    94%, 100% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trace-flow, .trace-arrow-first, .trace-arrow-second { animation: none; }
+    .trace-packet { display: none; }
+  }
+
+  /* DoraOS 核心边界框（清爽浅蓝画布） */
+  .dora-scope {
+    border: 1.5px solid var(--color-primary);
+    background: var(--color-primary-soft);
+    border-radius: var(--radius-lg);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dora-scope-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .dora-scope-brand img { height: 21px; width: auto; }
+  .dora-scope-meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--color-primary-text);
+  }
+  .dora-spine-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+  }
+  .dora-spine-bar strong { font-size: 13px; color: var(--color-text-main); font-weight: 700; }
+  .dora-spine-bar span { font-size: 11px; color: var(--color-text-muted); }
+
+  .kernel-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .k-pill {
+    min-height: 32px;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-base);
+    color: var(--color-text-body);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    transition: var(--transition);
+  }
+  .k-pill:hover { border-color: var(--color-border-hover); color: var(--color-text-main); background: var(--color-bg-subtle); }
+  .k-pill.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-inverse);
+  }
+
+  /* 底部单行锁定读数条（杜绝高度跳动） */
+  .ns-readout {
+    margin-top: 14px;
+    padding: 0 12px;
+    min-height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ns-readout-path {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-text-body);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ns-readout-path b { color: var(--color-primary-text); font-weight: 600; }
+  .ns-readout-dir {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--color-primary-text);
+    background: var(--color-primary-soft);
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+    flex: none;
+  }
+
+  /* Trust Strip */
+  .trust-strip {
+    margin-top: 52px;
+    padding-top: 26px;
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .trust-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 13.5px;
+    color: var(--color-text-muted);
+  }
+  .trust-item-head {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text-main);
+    font-weight: 600;
+  }
+
+  /* ---- 2. CORE PILLARS ---- */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .pillar {
+    padding: 30px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pillar-idx {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-primary);
+  }
+  .pillar h3 { font-size: 20px; line-height: 1.35; letter-spacing: -0.015em; font-weight: 700; }
+  .pillar p { font-size: 14.5px; line-height: 1.75; color: var(--color-text-body); }
+  .pillar strong { color: var(--color-text-main); font-weight: 600; }
+
+  /* ---- 3. FULL-STACK CHAIN ---- */
+  .pipeline-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .pipe-node {
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 16px 16px;
+    transition: var(--transition);
+  }
+  .pipe-node:hover { border-color: var(--color-border-hover); background: var(--color-bg-base); box-shadow: var(--shadow-sm); }
+  .pipe-node span {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--color-primary);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .pipe-node strong { font-size: 14.5px; color: var(--color-text-main); display: block; margin-bottom: 4px; }
+  .pipe-node small { font-size: 12px; color: var(--color-text-muted); line-height: 1.5; display: block; }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+  .arch-stack { display: flex; flex-direction: column; gap: 10px; }
+  .arch-item { display: flex; flex-direction: column; }
+  .arch-btn {
+    text-align: left;
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: var(--transition);
+  }
+  .arch-btn:hover { border-color: var(--color-border-hover); background: var(--color-bg-subtle); }
+  .arch-btn.active {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
+  .arch-btn .l-code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .arch-btn.active .l-code { color: var(--color-primary); }
+  .arch-btn strong { font-size: 15.5px; color: var(--color-text-main); display: block; }
+  .arch-btn small { font-size: 12.5px; color: var(--color-text-muted); display: block; margin-top: 3px; }
+  .arch-chev { font-family: var(--font-mono); font-size: 14px; color: var(--color-text-muted); }
+  .arch-btn.active .arch-chev { color: var(--color-primary); }
+
+  .arch-inline {
+    display: none;
+    background: var(--color-bg-subtle);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    margin-top: -8px;
+    padding: 20px 18px 18px;
+    border: 1px solid var(--color-primary);
+    border-top: 1px solid var(--color-border);
+  }
+  .arch-detail {
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 32px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .arch-detail h3 { font-size: 24px; margin-top: 8px; letter-spacing: -0.02em; }
+  .arch-detail p { font-size: 14.5px; line-height: 1.78; color: var(--color-text-body); margin-top: 10px; }
+  .arch-list { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 20px; }
+  .arch-list li {
+    padding: 13px 15px;
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    color: var(--color-text-body);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .arch-list li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    flex: none;
+  }
+  .arch-tags { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+  .arch-tags span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- 4. VS ROS TABLE ---- */
+  .table-wrap {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .vs-table, .k-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .vs-table th, .k-table th {
+    padding: 15px 22px;
+    background: var(--color-bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .vs-table th.col-dora {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+  }
+  .vs-table td, .k-table td {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 14px;
+    line-height: 1.65;
+    vertical-align: top;
+    color: var(--color-text-body);
+  }
+  .vs-table tr:last-child td, .k-table tr:last-child td { border-bottom: 0; }
+  .vs-dim { font-weight: 600; color: var(--color-text-main); width: 18%; }
+  .vs-ros { color: var(--color-text-muted); width: 39%; }
+  .vs-dora {
+    background: var(--color-primary-soft);
+    color: var(--color-text-main);
+    width: 43%;
+  }
+  .vs-dora strong { color: var(--color-primary-text); font-weight: 600; }
+
+  .vs-cards-mobile { display: none; gap: 12px; flex-direction: column; }
+  .vs-card {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .vs-card-head {
+    padding: 12px 16px;
+    background: var(--color-bg-subtle);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--color-text-main);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .vs-card-row { padding: 13px 16px; font-size: 13.5px; line-height: 1.65; }
+  .vs-card-row.is-ros { color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); }
+  .vs-card-row.is-dora { background: var(--color-primary-soft); color: var(--color-text-main); }
+  .vs-card-row span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .vs-card-row.is-dora span { color: var(--color-primary); }
+
+  /* ---- 5. MULTI-KERNEL MATRIX ---- */
+  .k-name { font-weight: 700; font-size: 15px; color: var(--color-text-main); display: block; }
+  .k-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-text-muted); margin-top: 2px; display: block; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge i { width: 6px; height: 6px; border-radius: var(--radius-full); }
+  .b-ok { background: var(--color-success-bg); color: var(--color-success-text); }
+  .b-ok i { background: var(--color-success); }
+  .b-prev { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .b-prev i { background: var(--color-warning); }
+  .b-open { background: var(--color-info-bg); color: var(--color-info-text); }
+  .b-open i { background: var(--color-info); }
+
+  .k-cards-mobile { display: none; gap: 12px; flex-direction: column; }
+  .k-card {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .k-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .k-card p { font-size: 13.5px; color: var(--color-text-body); }
+  .k-card-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-text-muted); padding-top: 10px; border-top: 1px solid var(--color-border); }
+
+  /* ---- 6. LIGHT-THEME DEVELOPER WORKBENCH ---- */
+  .dev-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+  .workbench {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .wb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-base);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wb-right { display: flex; align-items: center; gap: 8px; }
+  .zero-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+  }
+  .wb-code {
+    padding: 20px 0;
+    margin: 0;
+    background: var(--color-bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.85;
+    color: var(--color-text-main);
+    overflow-x: auto;
+    flex: 1;
+  }
+  .code-line { display: block; padding: 0 20px; white-space: pre; }
+  .code-line.hl {
+    background: var(--color-primary-soft);
+    border-left: 3px solid var(--color-primary);
+    padding-left: 17px;
+    color: var(--color-primary-text);
+    font-weight: 600;
+  }
+  .cm { color: var(--color-text-muted); font-weight: 400; }
+  .kw { color: var(--color-primary-text); }
+  .st { color: var(--color-success-text); }
+  .wb-foot {
+    padding: 11px 18px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg-base);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+  }
+
+  .dev-links { display: flex; flex-direction: column; gap: 14px; }
+  .dev-link-card {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 22px 22px;
+    text-decoration: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+  }
+  .dev-link-card:hover {
+    border-color: var(--color-border-hover);
+    box-shadow: var(--shadow-md);
+  }
+  .dev-link-card strong { font-size: 15.5px; color: var(--color-text-main); display: block; margin-bottom: 6px; }
+  .dev-link-card p { font-size: 13.5px; line-height: 1.65; color: var(--color-text-muted); }
+
+  /* ---- 7. ECOSYSTEM HUB (Underline Tabs) ---- */
+  .cobrand-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .cb-box {
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cb-lockup { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .cb-lockup img { height: 26px; width: auto; }
+  .cb-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-main);
+  }
+  .cb-divider { width: 1px; height: 24px; background: var(--color-border); }
+  .cb-powered { display: flex; align-items: center; gap: 8px; }
+  .cb-powered small { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-muted); }
+  .cb-box p { font-size: 14px; color: var(--color-text-body); }
+
+  .role-hub {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  /* 下划线型导航 Tab */
+  .underline-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--color-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .underline-tabs::-webkit-scrollbar { display: none; }
+  .underline-tab {
+    flex: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 16px 16px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    transition: var(--transition);
+    margin-bottom: -1px;
+  }
+  .underline-tab:hover { color: var(--color-text-main); }
+  .underline-tab.active {
+    color: var(--color-primary-text);
+    border-bottom-color: var(--color-primary-text);
+  }
+
+  .role-body {
+    padding: 32px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 32px;
+    align-items: center;
+  }
+  .role-body h3 { font-size: 22px; line-height: 1.3; margin-top: 8px; letter-spacing: -0.02em; }
+  .role-body p { font-size: 14.5px; line-height: 1.78; color: var(--color-text-body); margin-top: 10px; }
+  .role-points { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .role-points li {
+    padding: 13px 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    font-size: 13.5px;
+    color: var(--color-text-body);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .role-points li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    flex: none;
+  }
+  .role-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+  /* ---- 8. CLOSING CTA + CONTACT INPUT ---- */
+  .cta-box {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 44px 44px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 36px;
+    align-items: center;
+  }
+  .cta-box h2 {
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+    margin-top: 8px;
+  }
+  .cta-box p { font-size: 14.5px; color: var(--color-text-muted); margin-top: 10px; }
+  .cta-form-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .cta-input-row { display: flex; gap: 10px; }
+  .cta-hint { font-size: 12.5px; color: var(--color-text-muted); min-height: 18px; }
+  .cta-hint.is-ok { color: var(--color-success-text); font-weight: 500; }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
+
+  /* ---- 9. FOOTER ---- */
+  .footer {
+    background: var(--color-bg-subtle);
+    border-top: 1px solid var(--color-border);
+    padding: 56px 0 36px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 36px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .footer-brand img { height: 24px; width: auto; }
+  .footer-brand p { font-size: 13.5px; line-height: 1.75; color: var(--color-text-muted); margin-top: 14px; max-width: 320px; }
+  .footer-col h4 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-main);
+    margin-bottom: 14px;
+  }
+  .footer-col ul { list-style: none; padding: 0; display: grid; gap: 10px; font-size: 13.5px; }
+  .footer-col a { color: var(--color-text-muted); text-decoration: none; }
+  .footer-col a:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; }
+  .footer-bottom {
+    padding-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+  }
+  .footer-bottom a { color: var(--color-text-muted); text-decoration: none; }
+  .footer-bottom a:hover { color: var(--color-primary-text); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---- RESPONSIVE: TABLET & MOBILE (≤ 1024px / ≤ 768px / 375px) ---- */
+  @media (max-width: 1024px) {
+    :root { --shell: calc(100vw - 48px); }
+    .hero-grid, .arch-grid, .dev-grid, .role-body, .cta-box { grid-template-columns: 1fr; }
+    .pillars, .trust-strip { grid-template-columns: 1fr; }
+    .pipeline-strip { grid-template-columns: repeat(2, 1fr); }
+    .cobrand-row { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    :root { --shell: calc(100vw - 32px); }
+    .nav, .top-actions .btn-primary, .top-actions .btn-soft { display: none; }
+    .menu-btn { display: inline-flex; }
+    .topbar-inner { height: 58px; }
+    .mobile-drawer { top: 58px; }
+    .brand img { height: 22px; }
+
+    .hero { padding: 36px 0 36px; }
+    .hero-grid { gap: 28px; }
+    .hero-title { font-size: 32px; }
+    .hero-slogan { font-size: 14.5px; }
+    .hero-ctas { gap: 10px; }
+    .hero-ctas .btn { flex: 1 1 auto; }
+
+    .ns-panel { padding: 16px 14px; }
+    .ns-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .node-row, .kernel-pills { grid-template-columns: repeat(2, 1fr); }
+    .dora-scope-top { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .dora-spine-bar { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .ns-readout {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 12px;
+      min-height: 74px;
+      gap: 6px;
+    }
+    .ns-readout-path { white-space: normal; min-height: 32px; }
+
+    .section { padding: 60px 0; }
+    .sec-head { margin-bottom: 28px; gap: 12px; }
+    .pipeline-strip { grid-template-columns: 1fr; }
+    .arch-detail { display: none; }
+    .arch-item.is-open .arch-inline { display: block; }
+
+    .table-wrap { display: none; }
+    .vs-cards-mobile, .k-cards-mobile { display: flex; }
+
+    .underline-tabs { padding: 0 12px; }
+    .role-body { padding: 22px 18px; }
+    .cta-box { padding: 28px 20px; }
+    .cta-input-row { flex-direction: column; }
+    .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="#top" aria-label="DoraOS Home">
+      <img class="brand-logo" src="assets/doraos-horizontal-cobalt.svg" alt="DoraOS">
+    </a>
+    <nav class="nav" aria-label="Primary Navigation">
+      <a href="#why" data-i18n="nav_why">原生特性</a>
+      <a href="#architecture" data-i18n="nav_arch">全栈链路</a>
+      <a href="#vs-ros" data-i18n="nav_vs">对比 ROS</a>
+      <a href="#kernels" data-i18n="nav_kernels">多内核矩阵</a>
+      <a href="#developers" data-i18n="nav_dev">开发者</a>
+      <a href="#ecosystem" data-i18n="nav_eco">生态合作</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-toggle" id="themeToggle" type="button" aria-label="Toggle Light/Dark Mode" title="切换浅色 / 深色模式">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+      <button class="lang-btn" id="langToggle" type="button" aria-label="Switch Language">EN</button>
+      <a class="btn btn-soft btn-sm" data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="nav_repo">开源仓库 ↗</a>
+      <a class="btn btn-primary btn-sm" href="#developers" data-i18n="nav_cta">快速开始</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open Menu">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+  <nav class="drawer-nav">
+    <a href="#why" data-i18n-html="m_nav_why">原生特性 <span>01</span></a>
+    <a href="#architecture" data-i18n-html="m_nav_arch">全栈链路 <span>02</span></a>
+    <a href="#vs-ros" data-i18n-html="m_nav_vs">对比 ROS <span>03</span></a>
+    <a href="#kernels" data-i18n-html="m_nav_kernels">多内核矩阵 <span>04</span></a>
+    <a href="#developers" data-i18n-html="m_nav_dev">开发者 <span>05</span></a>
+    <a href="#ecosystem" data-i18n-html="m_nav_eco">生态合作 <span>06</span></a>
+    <a data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n-html="m_nav_repo">开源仓库（国内直连） <span>↗</span></a>
+    <a data-repo-role="mirror" href="https://github.com/doraos-labs/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n-html="m_nav_mirror">GitHub 仓库 <span>↗</span></a>
+  </nav>
+  <div class="drawer-ctas">
+    <a class="btn btn-primary" data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="cta_repo_short">开源仓库 ↗</a>
+    <a class="btn btn-secondary" data-repo-role="mirror" href="https://github.com/doraos-labs/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="cta_mirror_short">GitHub ↗</a>
+  </div>
+</div>
+
+<main id="top">
+  <!-- 1. HERO (White Canvas) -->
+  <section class="band-base hero">
+    <div class="shell">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge-row">
+            <span class="status-dot"></span>
+            <span class="hero-badge-text" data-i18n="hero_eyebrow">开源具身智能机器人操作系统</span>
+            <span class="license-pill">Apache-2.0</span>
+          </div>
+          <h1 class="hero-title" data-i18n-html="hero_title">以开源为底座，<br>融<em>万核之力</em>，<br>启<em>具身万物</em>。</h1>
+          <p class="hero-slogan" data-i18n-html="hero_slogan">生来更开放 <span class="s-sep">·</span> 运行更实时 <span class="s-sep">·</span> 行动更可靠</p>
+          <p class="hero-lead" data-i18n-html="hero_lead">
+            向上原生接入<strong>多元具身大脑、多模态大模型与世界模型</strong>，以 <strong>DORA 零拷贝数据流</strong>贯穿感知与执行；向下自由绑定<strong>多种操作系统内核</strong>，贯通<strong>异构算力芯片、超低时延联接与各类机器人本体</strong>。
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="cta_repo">访问开源仓库 ↗</a>
+            <a class="btn btn-secondary" data-repo-role="mirror" href="https://github.com/doraos-labs/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="cta_mirror">GitHub ↗</a>
+            <a class="text-link" href="#developers" data-i18n="cta_start_link">快速开始 →</a>
+          </div>
+          <div class="hero-repo-bar" aria-label="Git Clone Command">
+            <div class="repo-src-tabs" id="repoSrcTabs" role="tablist">
+              <button class="repo-src-btn active" type="button" data-src="atomgit">AtomGit</button>
+              <button class="repo-src-btn" type="button" data-src="github">GitHub</button>
+            </div>
+            <code id="heroCloneCode">git clone https://atomgit.com/doraos/DoraOS.git</code>
+            <div class="hero-repo-actions">
+              <button class="btn btn-soft btn-sm" id="heroCopyBtn" type="button" data-i18n="copy_btn">复制</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 极简清爽南北向架构交互面板 -->
+        <div class="ns-panel" id="nsStage" aria-label="Interactive North-South DoraOS Architecture">
+          <div class="ns-head">
+            <span class="ns-head-title"><span class="status-dot"></span>NORTH ↔ SOUTH ARCHITECTURE</span>
+            <div class="pill-tabs" id="nsDirToggle" role="tablist">
+              <button class="pill-tab active" type="button" data-dir="down" data-i18n="dir_down">北→南 执行</button>
+              <button class="pill-tab" type="button" data-dir="up" data-i18n="dir_up">南→北 数据</button>
+            </div>
+          </div>
+
+          <div class="ns-axis-label">
+            <span data-i18n="ns_north_short">▲ 北向 · 具身大脑 / 大模型 / 世界模型 / 数据集</span>
+            <span>NORTHBOUND</span>
+          </div>
+          <div class="node-row" id="northNodes">
+            <button class="node-pill active" type="button" data-idx="0" data-key="brain">
+              <strong data-i18n="n_brain">具身大脑</strong><small data-i18n="n_brain_s">VLA / 具身策略</small>
+            </button>
+            <button class="node-pill" type="button" data-idx="1" data-key="llm">
+              <strong data-i18n="n_llm">大模型</strong><small data-i18n="n_llm_s">LLM / VLM 多模态</small>
+            </button>
+            <button class="node-pill" type="button" data-idx="2" data-key="world">
+              <strong data-i18n="n_world">世界模型</strong><small>World Model</small>
+            </button>
+            <button class="node-pill" type="button" data-idx="3" data-key="dataset">
+              <strong data-i18n="n_data">具身数据集</strong><small>Data Flywheel</small>
+            </button>
+          </div>
+
+          <svg class="trace-svg" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">
+            <g id="topTraces"></g>
+          </svg>
+
+          <!-- DoraOS Core Scope -->
+          <div class="dora-scope">
+            <div class="dora-scope-top">
+              <div class="dora-scope-brand">
+                <img class="brand-logo" src="assets/doraos-horizontal-cobalt.svg" alt="DoraOS">
+              </div>
+              <span class="dora-scope-meta" data-i18n="dora_scope_meta">工具链 · DORA 中间件 · 通用 OS · Apache-2.0</span>
+            </div>
+
+            <div class="dora-spine-bar">
+              <strong data-i18n="spine_t">DORA 具身智能机器人中间件</strong>
+              <span data-i18n="spine_s">Rust 零拷贝贯穿全栈 · 仿真/采集工具链 · 实时安全</span>
+            </div>
+
+            <div class="kernel-pills" id="kernelPills">
+              <button class="k-pill active" type="button" data-k="xkernel">麒麟 XKernel</button>
+              <button class="k-pill" type="button" data-k="openharmony">OpenHarmony</button>
+              <button class="k-pill" type="button" data-k="ubuntu">Ubuntu (Linux)</button>
+              <button class="k-pill" type="button" data-k="more" data-i18n="k_more">更多内核</button>
+            </div>
+          </div>
+
+          <svg class="trace-svg" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">
+            <g id="botTraces"></g>
+          </svg>
+
+          <div class="ns-axis-label">
+            <span data-i18n="ns_south_short">▼ 南向 · 硬件本体 / 传感执行 / 算力芯片 / 星闪</span>
+            <span>SOUTHBOUND</span>
+          </div>
+          <div class="node-row" id="southNodes">
+            <button class="node-pill active" type="button" data-idx="0" data-key="bodies">
+              <strong data-i18n="s_bodies">机器人本体</strong><small data-i18n="s_bodies_s">人形/狗/轮足/臂</small>
+            </button>
+            <button class="node-pill" type="button" data-idx="1" data-key="sensors">
+              <strong data-i18n="s_sensors">传感与执行</strong><small data-i18n="s_sensors_s">相机/雷达/电机</small>
+            </button>
+            <button class="node-pill" type="button" data-idx="2" data-key="silicon">
+              <strong data-i18n="s_silicon">算力芯片</strong><small>CPU/GPU/昇腾/瑞芯微</small>
+            </button>
+            <button class="node-pill" type="button" data-idx="3" data-key="nearlink">
+              <strong data-i18n="s_link">星闪联接</strong><small>NearLink</small>
+            </button>
+          </div>
+
+          <div class="ns-readout">
+            <div class="ns-readout-path" id="nsReadout"></div>
+            <span class="ns-readout-dir" id="nsDirBadge">北 → 南 · 执行闭环</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item"><span class="trust-item-head"><span class="status-dot"></span><span data-i18n="t1_k">算力与联接</span></span><span data-i18n="t1_v">昇腾 · 瑞芯微 · 星闪 NearLink</span></div>
+        <div class="trust-item"><span class="trust-item-head"><span class="status-dot"></span><span data-i18n="t2_k">多内核与运行时</span></span><span data-i18n="t2_v">麒麟 XKernel · OpenHarmony · Linux · DORA</span></div>
+        <div class="trust-item"><span class="trust-item-head"><span class="status-dot"></span><span data-i18n="t3_k">具身智能模型</span></span><span data-i18n="t3_v">具身大脑 · VLA 策略 · 多模态大模型 · 世界模型</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CORE PILLARS (Subtle Band) -->
+  <section id="why" class="band-subtle section">
+    <div class="shell">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow sec-eyebrow"><span class="status-dot"></span><span data-i18n="why_eyebrow">01 / 核心主张</span></span>
+          <h2 class="sec-title" data-i18n="why_title">生来更开放，运行更实时，行动更可靠。</h2>
+        </div>
+        <p class="sec-desc" data-i18n="why_desc">不是把大模型硬塞进旧机器人框架，而是立足 Apache-2.0 开源生态，贯通通用操作系统、DORA 中间件与具身工具链，为具身智能原生重构的机器人操作系统。</p>
+      </div>
+
+      <div class="pillars">
+        <article class="card pillar">
+          <span class="pillar-idx">01 · OPEN BY DESIGN</span>
+          <h3 data-i18n="p1_t">多内核自由绑定，跨本体全面开源</h3>
+          <p data-i18n-html="p1_d">向下自由绑定 <strong>麒麟 XKernel、开源鸿蒙、Linux</strong> 等多种内核，原生适配 <strong>昇腾 / 瑞芯微</strong> 算力；向上屏蔽人形、机器狗、轮足、机械臂等本体差异，彻底摆脱单一生态锁定。</p>
+        </article>
+        <article class="card pillar">
+          <span class="pillar-idx">02 · REAL-TIME AT CORE</span>
+          <h3 data-i18n="p2_t">DORA 零拷贝 + 星闪超低时延联接</h3>
+          <p data-i18n-html="p2_d">以 Rust 原生 <strong>DORA</strong> 零拷贝共享内存数据流为核心，结合 <strong>星闪（NearLink）</strong> 抗干扰高速联接与异构 NPU 加速，高频视觉感知与毫秒级实时控制丝滑协同、拒绝丢帧。</p>
+        </article>
+        <article class="card pillar">
+          <span class="pillar-idx">03 · BUILT TO ACT</span>
+          <h3 data-i18n="p3_t">多元具身大脑 + 全链路物理安全护栏</h3>
+          <p data-i18n-html="p3_d">开放接入各类 <strong>具身大脑、VLA 端到端策略、多模态大模型与世界模型</strong>，叠加 Rust 内存安全、可信内核隔离与物理安全护栏，让机器人在真实世界的每一次行动都精准可控。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FULL-STACK CHAIN (White Band) -->
+  <section id="architecture" class="band-base section">
+    <div class="shell">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow sec-eyebrow"><span class="status-dot"></span><span data-i18n="arch_eyebrow">02 / 全栈技术链路</span></span>
+          <h2 class="sec-title" data-i18n="arch_title">南北贯通，从算力硬件到具身大脑的完整开源链路。</h2>
+        </div>
+        <p class="sec-desc" data-i18n="arch_desc">清晰呈现异构算力、星闪联接、多操作系统内核、DORA 中间件与工具链如何协同承接多元具身大脑与大模型，形成“感知—决策—执行—数据回流”闭环。</p>
+      </div>
+
+      <div class="pipeline-strip">
+        <div class="pipe-node">
+          <span>01 · SILICON &amp; LINK</span>
+          <strong data-i18n="pn1_t">算力与星闪联接</strong>
+          <small>昇腾 · 瑞芯微 · 星闪 NearLink</small>
+        </div>
+        <div class="pipe-node">
+          <span>02 · OS KERNELS</span>
+          <strong data-i18n="pn2_t">多内核底座</strong>
+          <small>麒麟 XKernel · OpenHarmony · Linux</small>
+        </div>
+        <div class="pipe-node">
+          <span>03 · ABSTRACTION</span>
+          <strong data-i18n="pn3_t">统一抽象层</strong>
+          <small>KAL · 硬件与内核解耦</small>
+        </div>
+        <div class="pipe-node">
+          <span>04 · DATAFLOW</span>
+          <strong data-i18n="pn4_t">DORA 运行时</strong>
+          <small>Rust 零拷贝 · 实时安全护栏</small>
+        </div>
+        <div class="pipe-node">
+          <span>05 · EMBODIED AI</span>
+          <strong data-i18n="pn5_t">具身大脑与模型</strong>
+          <small>具身大脑 · VLA · 多模态大模型 · 世界模型</small>
+        </div>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-stack" id="archStack">
+          <div class="arch-item is-open" data-layer="l5">
+            <button class="arch-btn active" type="button">
+              <div>
+                <span class="l-code">L5 · EMBODIED BRAINS &amp; MODELS</span>
+                <strong data-i18n="l5_n">具身大脑与大模型层</strong>
+                <small data-i18n="l5_s">具身大脑 · VLA 端到端策略 · 多模态大模型 · 世界模型</small>
+              </div>
+              <span class="arch-chev">→</span>
+            </button>
+            <div class="arch-inline"></div>
+          </div>
+          <div class="arch-item" data-layer="l4">
+            <button class="arch-btn" type="button">
+              <div>
+                <span class="l-code">L4 · DORA DATAFLOW RUNTIME</span>
+                <strong data-i18n="l4_n">DORA 核心数据流运行时</strong>
+                <small data-i18n="l4_s">Rust 零拷贝共享内存 · 毫秒级实时调度 · 物理安全护栏</small>
+              </div>
+              <span class="arch-chev">→</span>
+            </button>
+            <div class="arch-inline"></div>
+          </div>
+          <div class="arch-item" data-layer="l3">
+            <button class="arch-btn" type="button">
+              <div>
+                <span class="l-code">L3 · KERNEL ABSTRACTION LAYER</span>
+                <strong data-i18n="l3_n">统一内核抽象层（KAL）</strong>
+                <small data-i18n="l3_s">屏蔽内核差异 · 上层代码 0 修改跨平台 · 模块化按需裁剪</small>
+              </div>
+              <span class="arch-chev">→</span>
+            </button>
+            <div class="arch-inline"></div>
+          </div>
+          <div class="arch-item" data-layer="l2">
+            <button class="arch-btn" type="button">
+              <div>
+                <span class="l-code">L2 · PLUGGABLE OS KERNELS</span>
+                <strong data-i18n="l2_n">多内核操作系统底座</strong>
+                <small data-i18n="l2_s">麒麟软件 XKernel · 开源鸿蒙 OpenHarmony · Linux · 其他内核</small>
+              </div>
+              <span class="arch-chev">→</span>
+            </button>
+            <div class="arch-inline"></div>
+          </div>
+          <div class="arch-item" data-layer="l1">
+            <button class="arch-btn" type="button">
+              <div>
+                <span class="l-code">L1 · COMPUTE &amp; NEARLINK</span>
+                <strong data-i18n="l1_n">异构算力与高速联接层</strong>
+                <small data-i18n="l1_s">昇腾（Ascend）· 瑞芯微（Rockchip）· 星闪（NearLink）</small>
+              </div>
+              <span class="arch-chev">→</span>
+            </button>
+            <div class="arch-inline"></div>
+          </div>
+        </div>
+
+        <div class="arch-detail" id="archDetail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. DORAOS VS ROS + LINUX (Subtle Band) -->
+  <section id="vs-ros" class="band-subtle section">
+    <div class="shell">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow sec-eyebrow"><span class="status-dot"></span><span data-i18n="vs_eyebrow">03 / 架构代际对比</span></span>
+          <h2 class="sec-title" data-i18n="vs_title">为什么具身智能时代，需要超越传统 ROS + Linux？</h2>
+        </div>
+        <p class="sec-desc" data-i18n="vs_desc">ROS + Linux 成就了上一代机器人研发，但在多内核自主可控、大模型高频推理与国产异构算力面前已显吃力。DoraOS 面向下一代具身智能而生。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="vs-table">
+          <thead>
+            <tr>
+              <th data-i18n="vs_th1">对比维度</th>
+              <th data-i18n="vs_th2">传统 ROS / ROS 2 + Linux</th>
+              <th class="col-dora" data-i18n="vs_th3">DoraOS 具身智能操作系统</th>
+            </tr>
+          </thead>
+          <tbody id="vsTableBody"></tbody>
+        </table>
+      </div>
+      <div class="vs-cards-mobile" id="vsCardsMobile"></div>
+    </div>
+  </section>
+
+  <!-- 5. MULTI-KERNEL MATRIX (White Band) -->
+  <section id="kernels" class="band-base section">
+    <div class="shell">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow sec-eyebrow"><span class="status-dot"></span><span data-i18n="km_eyebrow">04 / 多内核矩阵</span></span>
+          <h2 class="sec-title" data-i18n="km_title">选硬件所需的内核，跑同一套 DoraOS。</h2>
+        </div>
+        <p class="sec-desc" data-i18n="km_desc">中立开放的内核兼容体系，兼顾开源研发的 Linux 生态与行业部署所需的国产化、实时及自研内核。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="k-table">
+          <thead>
+            <tr>
+              <th data-i18n="th_k">目标内核</th>
+              <th data-i18n="th_s">典型适用场景</th>
+              <th data-i18n="th_b">接入方式</th>
+              <th data-i18n="th_st">支持状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="k-name" data-i18n="km2_n">麒麟软件 XKernel</span><span class="k-sub">Kylin XKernel · Primary Focus</span></td>
+              <td data-i18n="km2_s">当前重点打造 · 关键行业、工业现场与自主可控国产化机器人部署</td>
+              <td data-i18n="km_kal">统一内核抽象层（KAL）绑定</td>
+              <td><span class="badge b-ok"><i></i><span data-i18n="st_focus">重点打造 · 已支持</span></span></td>
+            </tr>
+            <tr>
+              <td><span class="k-name">Linux</span><span class="k-sub">Standard &amp; RT-Preempt</span></td>
+              <td data-i18n="km1_s">通用机器人研发、开源社区、主流 x86 / ARM 算力平台</td>
+              <td data-i18n="km1_b">原生内核绑定</td>
+              <td><span class="badge b-ok"><i></i><span data-i18n="st_ok">已支持</span></span></td>
+            </tr>
+            <tr>
+              <td><span class="k-name" data-i18n="km3_n">开源鸿蒙 OpenHarmony</span><span class="k-sub">OpenHarmony Kernel</span></td>
+              <td data-i18n="km3_s">鸿蒙生态设备协同、泛终端与新一代智能机器人</td>
+              <td data-i18n="km_kal">统一内核抽象层（KAL）绑定</td>
+              <td><span class="badge b-prev"><i></i><span data-i18n="st_prev">适配 / 预览</span></span></td>
+            </tr>
+            <tr>
+              <td><span class="k-name" data-i18n="km4_n">其他自定义 / RTOS 内核</span><span class="k-sub">Custom / Embedded Kernels</span></td>
+              <td data-i18n="km4_s">特定嵌入式控制器或机器人厂商自研内核</td>
+              <td data-i18n="km4_b">开放内核适配规范（Porting Guide）</td>
+              <td><span class="badge b-open"><i></i><span data-i18n="st_open">开放扩展</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="k-cards-mobile">
+        <div class="k-card">
+          <div class="k-card-top"><div><span class="k-name" data-i18n="km2_n">麒麟软件 XKernel</span><span class="k-sub">Kylin XKernel · Primary Focus</span></div><span class="badge b-ok"><i></i><span data-i18n="st_focus">重点打造 · 已支持</span></span></div>
+          <p data-i18n="km2_s">当前重点打造 · 关键行业、工业现场与自主可控国产化机器人部署</p>
+          <div class="k-card-meta" data-i18n="km_kal">统一内核抽象层（KAL）绑定</div>
+        </div>
+        <div class="k-card">
+          <div class="k-card-top"><div><span class="k-name">Linux</span><span class="k-sub">Standard &amp; RT-Preempt</span></div><span class="badge b-ok"><i></i><span data-i18n="st_ok">已支持</span></span></div>
+          <p data-i18n="km1_s">通用机器人研发、开源社区、主流 x86 / ARM 算力平台</p>
+          <div class="k-card-meta" data-i18n="km1_b">原生内核绑定</div>
+        </div>
+        <div class="k-card">
+          <div class="k-card-top"><div><span class="k-name" data-i18n="km3_n">开源鸿蒙 OpenHarmony</span><span class="k-sub">OpenHarmony Kernel</span></div><span class="badge b-prev"><i></i><span data-i18n="st_prev">适配 / 预览</span></span></div>
+          <p data-i18n="km3_s">鸿蒙生态设备协同、泛终端与新一代智能机器人</p>
+          <div class="k-card-meta" data-i18n="km_kal">统一内核抽象层（KAL）绑定</div>
+        </div>
+        <div class="k-card">
+          <div class="k-card-top"><div><span class="k-name" data-i18n="km4_n">其他自定义 / RTOS 内核</span><span class="k-sub">Custom / Embedded Kernels</span></div><span class="badge b-open"><i></i><span data-i18n="st_open">开放扩展</span></span></div>
+          <p data-i18n="km4_s">特定嵌入式控制器或机器人厂商自研内核</p>
+          <div class="k-card-meta" data-i18n="km4_b">开放内核适配规范（Porting Guide）</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. DEVELOPER WORKBENCH (Subtle Band) -->
+  <section id="developers" class="band-subtle section">
+    <div class="shell">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow sec-eyebrow"><span class="status-dot"></span><span data-i18n="dev_eyebrow">05 / 开发者工作台</span></span>
+          <h2 class="sec-title" data-i18n="dev_title">改两行配置，跨内核部署——上层代码 0 修改。</h2>
+        </div>
+        <p class="sec-desc" data-i18n="dev_desc">切换下方内核标签观察配置差异：上层多元具身大脑、多模态大模型与 DORA 数据流节点完全不变，仅需声明目标内核与算力即可跨平台运行。</p>
+      </div>
+
+      <div class="dev-grid">
+        <div class="workbench">
+          <div class="wb-bar">
+            <div class="pill-tabs" id="wbTabs" role="tablist">
+              <button class="pill-tab active" type="button" data-code="xkernel">XKernel</button>
+              <button class="pill-tab" type="button" data-code="linux">Linux</button>
+              <button class="pill-tab" type="button" data-code="openharmony">OpenHarmony</button>
+            </div>
+            <div class="wb-right">
+              <span class="zero-badge" data-i18n="zero_badge">上层业务代码：0 行修改</span>
+              <button class="btn btn-soft btn-sm" id="copyBtn" type="button" data-i18n="copy_btn">复制</button>
+            </div>
+          </div>
+          <pre class="wb-code" id="wbCode"></pre>
+          <div class="wb-foot" data-i18n="wb_foot">蓝色高亮为切换内核时唯一变动的配置行 · 开源仓库：https://atomgit.com/doraos/DoraOS.git</div>
+        </div>
+
+        <div class="dev-links">
+          <a class="dev-link-card" data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer">
+            <div>
+              <strong data-i18n="dl1_t">Quick Start 快速上手</strong>
+              <p data-i18n="dl1_d">克隆开源仓库，从环境安装到跑通第一个 DORA 具身执行闭环。</p>
+            </div>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="dev-link-card" href="#kernels">
+            <div>
+              <strong data-i18n="dl2_t">多内核移植手册（Porting Guide）</strong>
+              <p data-i18n="dl2_d">按标准 KAL 抽象接口规范，将 DoraOS 适配到你的目标内核与开发板。</p>
+            </div>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="dev-link-card" data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer">
+            <div>
+              <strong data-i18n="dl3_t">开源代码仓库（Apache-2.0）</strong>
+              <p data-i18n="dl3_d">主仓 atomgit.com/doraos/DoraOS（同步镜像 github.com/doraos-labs/DoraOS）· 欢迎浏览源码、提交 Issue 与 PR。</p>
+            </div>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ECOSYSTEM HUB (White Band) -->
+  <section id="ecosystem" class="band-base section">
+    <div class="shell">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow sec-eyebrow"><span class="status-dot"></span><span data-i18n="eco_eyebrow">06 / 生态与合作</span></span>
+          <h2 class="sec-title" data-i18n="eco_title">中立、开放，与全产业链共建具身底座。</h2>
+        </div>
+        <p class="sec-desc" data-i18n="eco_desc">无论你是开源开发者、机器人整机厂、内核芯片伙伴还是行业投资机构，选择你的角色查看专属接入与合作路径。</p>
+      </div>
+
+      <div class="cobrand-row">
+        <div class="card cb-box">
+          <span class="eyebrow">KERNEL &amp; SILICON CO-BRAND</span>
+          <div class="cb-lockup">
+            <img class="brand-logo" src="assets/doraos-horizontal-cobalt.svg" alt="DoraOS">
+            <span class="mono">on</span>
+            <span class="cb-tag">XKernel · OpenHarmony · Linux</span>
+          </div>
+          <p data-i18n="cb1_d">保持中立与开放，让每一种优秀操作系统内核与算力芯片都能高效承载具身智能应用。</p>
+        </div>
+        <div class="card cb-box">
+          <span class="eyebrow">OEM &amp; ROBOT CO-BRAND</span>
+          <div class="cb-lockup">
+            <span class="cb-tag" data-i18n="cb_oem">合作机器人品牌</span>
+            <span class="cb-divider"></span>
+            <div class="cb-powered">
+              <small>Powered by</small>
+              <img class="brand-logo" src="assets/doraos-horizontal-cobalt.svg" alt="DoraOS">
+            </div>
+          </div>
+          <p data-i18n="cb2_d">为机器人厂商与集成商提供标准化系统底座、跨本体复用能力与联合技术支持。</p>
+        </div>
+      </div>
+
+      <div class="role-hub">
+        <div class="underline-tabs" id="roleTabs" role="tablist">
+          <button class="underline-tab active" type="button" data-role="oem" data-i18n="r_oem">机器人厂商与集成商</button>
+          <button class="underline-tab" type="button" data-role="dev" data-i18n="r_dev">开源开发者</button>
+          <button class="underline-tab" type="button" data-role="kernel" data-i18n="r_kernel">内核与芯片伙伴</button>
+          <button class="underline-tab" type="button" data-role="investor" data-i18n="r_inv">投资者与行业机构</button>
+        </div>
+        <div class="role-body">
+          <div>
+            <span class="eyebrow" id="roleEyebrow">FOR ROBOT OEMS &amp; INTEGRATORS</span>
+            <h3 id="roleTitle">降低跨机型与多内核交付成本，加速规模化落地</h3>
+            <p id="roleDesc">一套 DoraOS 覆盖多款机器人本体，同时满足国内外客户对 Linux、麒麟 XKernel 与开源鸿蒙等不同底层内核的合规和实时性要求。</p>
+            <div class="role-cta">
+              <a class="btn btn-primary" href="#contact" id="roleBtn1">预约技术与商业对接</a>
+              <a class="btn btn-secondary" href="#kernels" id="roleBtn2">查看内核兼容矩阵</a>
+            </div>
+          </div>
+          <ul class="role-points" id="rolePoints"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. CLOSING CTA (WeCom Smartsheet Form + Open-Source Repo) -->
+  <section id="contact" class="band-subtle section">
+    <div class="shell">
+      <div class="cta-box">
+        <div>
+          <span class="eyebrow sec-eyebrow"><span class="status-dot"></span><span data-i18n="cta_eyebrow">GET INVOLVED · 立即加入</span></span>
+          <h2 data-i18n="cta_h2">让具身智能，拥有真正开放的操作系统。</h2>
+          <p data-i18n="cta_p">欢迎开发者访问开源仓库参与共建；机器人厂商、芯片内核伙伴与投资机构可在线填写合作对接表单，团队将尽快与您联系。</p>
+        </div>
+        <div class="cta-form-wrap">
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://doc.weixin.qq.com/smartsheet/form/1_wp_acGcgAAPHSHxtGC6NJ2NQXG0Q42Ew_c363b5" target="_blank" rel="noopener noreferrer" data-i18n="cta_form_btn">填写合作对接表单 ↗</a>
+            <a class="btn btn-secondary" data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="cta_b1">AtomGit ↗</a>
+            <a class="btn btn-soft" data-repo-role="mirror" href="https://github.com/doraos-labs/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="cta_mirror">GitHub ↗</a>
+          </div>
+          <div class="cta-hint" data-i18n="cta_hint">开源协议：Apache-2.0 · 提交表单后由 DoraOS 生态与技术团队直接对接</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="shell">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img class="brand-logo" src="assets/doraos-horizontal-cobalt.svg" alt="DoraOS">
+        <p data-i18n="foot_p">以开源为底座，融万核之力，启具身万物。生来更开放，运行更实时，行动更可靠。</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="f_h1">系统与架构</h4>
+        <ul>
+          <li><a href="#why" data-i18n="nav_why">原生特性</a></li>
+          <li><a href="#architecture" data-i18n="nav_arch">全栈链路</a></li>
+          <li><a href="#vs-ros" data-i18n="nav_vs">对比 ROS</a></li>
+          <li><a href="#kernels" data-i18n="nav_kernels">多内核矩阵</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="f_h2">开发者</h4>
+        <ul>
+          <li><a href="#developers" data-i18n="dl1_t">Quick Start 快速上手</a></li>
+          <li><a href="#kernels" data-i18n="dl2_t">多内核移植手册</a></li>
+          <li><a data-repo-role="primary" href="https://atomgit.com/doraos/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="dl3_short">AtomGit 仓库 ↗</a></li>
+          <li><a data-repo-role="mirror" href="https://github.com/doraos-labs/DoraOS" target="_blank" rel="noopener noreferrer" data-i18n="dl3_mirror">GitHub 仓库 ↗</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="f_h3">生态与联系</h4>
+        <ul>
+          <li><a href="#ecosystem" data-i18n="r_oem">机器人厂商与集成商</a></li>
+          <li><a href="#ecosystem" data-i18n="r_kernel">内核与芯片伙伴</a></li>
+          <li><a href="https://doc.weixin.qq.com/smartsheet/form/1_wp_acGcgAAPHSHxtGC6NJ2NQXG0Q42Ew_c363b5" target="_blank" rel="noopener noreferrer" data-i18n="footer_form">在线合作对接表单 ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 DoraOS Open-Source Project · Apache-2.0</span>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">苏ICP备14007268号-29</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  zh: {
+    nav_why: "原生特性", nav_arch: "全栈链路", nav_vs: "对比 ROS", nav_kernels: "多内核矩阵", nav_dev: "开发者", nav_eco: "生态合作", nav_repo: "开源仓库 ↗", nav_cta: "快速开始",
+    m_nav_why: "原生特性 <span>01</span>", m_nav_arch: "全栈链路 <span>02</span>", m_nav_vs: "对比 ROS <span>03</span>", m_nav_kernels: "多内核矩阵 <span>04</span>", m_nav_dev: "开发者 <span>05</span>", m_nav_eco: "生态合作 <span>06</span>", m_nav_repo: "开源仓库（国内直连） <span>↗</span>", m_nav_mirror: "GitHub 仓库 <span>↗</span>",
+    hero_eyebrow: "开源具身智能机器人操作系统",
+    hero_title: "以开源为底座，<br>融<em>万核之力</em>，<br>启<em>具身万物</em>。",
+    hero_slogan: "生来更开放 <span class=\"s-sep\">·</span> 运行更实时 <span class=\"s-sep\">·</span> 行动更可靠",
+    hero_lead: "向上原生接入<strong>多元具身大脑、多模态大模型与世界模型</strong>，以 <strong>DORA 零拷贝数据流</strong>贯穿感知与执行；向下自由绑定<strong>多种操作系统内核</strong>，贯通<strong>异构算力芯片、超低时延联接与各类机器人本体</strong>。",
+    cta_repo: "访问开源仓库 ↗", cta_repo_short: "开源仓库 ↗", cta_mirror: "GitHub ↗", cta_mirror_short: "GitHub ↗", cta_start: "快速开始", cta_start_link: "快速开始 →", cta_arch: "探索全栈链路 →", cta_partner: "成为生态伙伴 →", cta_partner_short: "生态合作",
+    dir_down: "北→南 执行", dir_up: "南→北 数据",
+    ns_north_short: "▲ 北向 · 具身大脑 / 大模型 / 世界模型 / 数据集",
+    ns_south_short: "▼ 南向 · 硬件本体 / 传感执行 / 算力芯片 / 星闪",
+    n_brain: "具身大脑", n_brain_s: "VLA / 具身策略", n_llm: "大模型", n_llm_s: "LLM / VLM 多模态", n_world: "世界模型", n_data: "具身数据集",
+    dora_scope_meta: "工具链 · DORA 中间件 · 通用 OS · Apache-2.0",
+    spine_t: "DORA 具身智能机器人中间件", spine_s: "Rust 零拷贝贯穿全栈 · 仿真/采集工具链 · 实时安全",
+    k_more: "更多内核",
+    s_bodies: "机器人本体", s_bodies_s: "人形/狗/轮足/臂",
+    s_sensors: "传感与执行", s_sensors_s: "相机/雷达/电机",
+    s_silicon: "算力芯片", s_link: "星闪联接",
+    t1_k: "算力与联接", t1_v: "昇腾 · 瑞芯微 · 星闪 NearLink",
+    t2_k: "多内核与运行时", t2_v: "麒麟 XKernel · OpenHarmony · Linux · DORA",
+    t3_k: "具身智能模型", t3_v: "具身大脑 · VLA 策略 · 多模态大模型 · 世界模型",
+    why_eyebrow: "01 / 核心主张", why_title: "生来更开放，运行更实时，行动更可靠。",
+    why_desc: "不是把大模型硬塞进旧机器人框架，而是立足 Apache-2.0 开源生态，贯通通用操作系统、DORA 中间件与具身工具链，为具身智能原生重构的机器人操作系统。",
+    p1_t: "多内核自由绑定，跨本体全面开源", p1_d: "向下自由绑定 <strong>麒麟 XKernel、开源鸿蒙、Linux</strong> 等多种内核，原生适配 <strong>昇腾 / 瑞芯微</strong> 算力；向上屏蔽人形、机器狗、轮足、机械臂等本体差异，彻底摆脱单一生态锁定。",
+    p2_t: "DORA 零拷贝 + 星闪超低时延联接", p2_d: "以 Rust 原生 <strong>DORA</strong> 零拷贝共享内存数据流为核心，结合 <strong>星闪（NearLink）</strong> 抗干扰高速联接与异构 NPU 加速，高频视觉感知与毫秒级实时控制丝滑协同、拒绝丢帧。",
+    p3_t: "多元具身大脑 + 全链路物理安全护栏", p3_d: "开放接入各类 <strong>具身大脑、VLA 端到端策略、多模态大模型与世界模型</strong>，叠加 Rust 内存安全、可信内核隔离与物理安全护栏，让机器人在真实世界的每一次行动都精准可控。",
+    arch_eyebrow: "02 / 全栈技术链路", arch_title: "南北贯通，从算力硬件到具身大脑的完整开源链路。",
+    arch_desc: "清晰呈现异构算力、星闪联接、多操作系统内核、DORA 中间件与工具链如何协同承接多元具身大脑与大模型，形成“感知—决策—执行—数据回流”闭环。",
+    pn1_t: "算力与星闪联接", pn2_t: "多内核底座", pn3_t: "统一抽象层", pn4_t: "DORA 运行时", pn5_t: "具身大脑与模型",
+    l5_n: "具身大脑与大模型层", l5_s: "具身大脑 · VLA 端到端策略 · 多模态大模型 · 世界模型",
+    l4_n: "DORA 核心数据流运行时", l4_s: "Rust 零拷贝共享内存 · 毫秒级实时调度 · 物理安全护栏",
+    l3_n: "统一内核抽象层（KAL）", l3_s: "屏蔽内核差异 · 上层代码 0 修改跨平台 · 模块化按需裁剪",
+    l2_n: "多内核操作系统底座", l2_s: "麒麟软件 XKernel · 开源鸿蒙 OpenHarmony · Linux · 其他内核",
+    l1_n: "异构算力与高速联接层", l1_s: "昇腾（Ascend）· 瑞芯微（Rockchip）· 星闪（NearLink）",
+    vs_eyebrow: "03 / 架构代际对比", vs_title: "为什么具身智能时代，需要超越传统 ROS + Linux？",
+    vs_desc: "ROS + Linux 成就了上一代机器人研发，但在多内核自主可控、大模型高频推理与国产异构算力面前已显吃力。DoraOS 面向下一代具身智能而生。",
+    vs_th1: "对比维度", vs_th2: "传统 ROS / ROS 2 + Linux", vs_th3: "DoraOS 具身智能操作系统",
+    km_eyebrow: "04 / 多内核矩阵", km_title: "选硬件所需的内核，跑同一套 DoraOS。",
+    km_desc: "中立开放的内核兼容体系，兼顾开源研发的 Linux 生态与行业部署所需的国产化、实时及自研内核。",
+    th_k: "目标内核", th_s: "典型适用场景", th_b: "接入方式", th_st: "支持状态",
+    km1_s: "通用机器人研发、开源社区、主流 x86 / ARM 算力平台", km1_b: "原生内核绑定",
+    km2_n: "麒麟软件 XKernel", km2_s: "当前重点打造 · 关键行业、工业现场与自主可控国产化机器人部署",
+    km3_n: "开源鸿蒙 OpenHarmony", km3_s: "鸿蒙生态设备协同、泛终端与新一代智能机器人",
+    km4_n: "其他自定义 / RTOS 内核", km4_s: "特定嵌入式控制器或机器人厂商自研内核", km4_b: "开放内核适配规范（Porting Guide）",
+    km_kal: "统一内核抽象层（KAL）绑定", st_focus: "重点打造 · 已支持", st_ok: "已支持", st_prev: "适配 / 预览", st_open: "开放扩展",
+    dev_eyebrow: "05 / 开发者工作台", dev_title: "改两行配置，跨内核部署——上层代码 0 修改。",
+    dev_desc: "切换下方内核标签观察配置差异：上层多元具身大脑、多模态大模型与 DORA 数据流节点完全不变，仅需声明目标内核与算力即可跨平台运行。",
+    zero_badge: "上层业务代码：0 行修改", copy_btn: "复制", copy_done: "已复制",
+    wb_foot: "蓝色高亮为切换内核时唯一变动的配置行 · 主仓：atomgit.com/doraos/DoraOS · 同步镜像：github.com/doraos-labs/DoraOS",
+    dl1_t: "Quick Start 快速上手", dl1_d: "克隆开源仓库，从环境安装到跑通第一个 DORA 具身执行闭环。",
+    dl2_t: "多内核移植手册（Porting Guide）", dl2_d: "按标准 KAL 抽象接口规范，将 DoraOS 适配到你的目标内核与开发板。",
+    dl3_t: "开源代码仓库（Apache-2.0）", dl3_d: "主仓 atomgit.com/doraos/DoraOS（同步镜像 github.com/doraos-labs/DoraOS）· 欢迎浏览源码、提交 Issue 与 PR。", dl3_short: "AtomGit 仓库 ↗", dl3_mirror: "GitHub 仓库 ↗",
+    eco_eyebrow: "06 / 生态与合作", eco_title: "中立、开放，与全产业链共建具身底座。",
+    eco_desc: "无论你是开源开发者、机器人整机厂、内核芯片伙伴还是行业投资机构，选择你的角色查看专属接入与合作路径。",
+    cb1_d: "保持中立与开放，让每一种优秀操作系统内核与算力芯片都能高效承载具身智能应用。",
+    cb2_d: "为机器人厂商与集成商提供标准化系统底座、跨本体复用能力与联合技术支持。",
+    cb_oem: "合作机器人品牌",
+    r_oem: "机器人厂商与集成商", r_dev: "开源开发者", r_kernel: "内核与芯片伙伴", r_inv: "投资者与行业机构",
+    cta_eyebrow: "GET INVOLVED · 立即加入", cta_h2: "让具身智能，拥有真正开放的操作系统。",
+    cta_p: "欢迎开发者访问开源仓库参与共建；机器人厂商、芯片内核伙伴与投资机构可在线填写合作对接表单，团队将尽快与您联系。",
+    cta_form_btn: "填写合作对接表单 ↗",
+    cta_hint: "开源协议：Apache-2.0 · 提交表单后由 DoraOS 生态与技术团队直接对接",
+    cta_b1: "AtomGit ↗", footer_form: "在线合作对接表单 ↗",
+    foot_p: "以开源为底座，融万核之力，启具身万物。生来更开放，运行更实时，行动更可靠。",
+    f_h1: "系统与架构", f_h2: "开发者", f_h3: "生态与联系"
+  },
+  en: {
+    nav_why: "Pillars", nav_arch: "Full Stack", nav_vs: "vs ROS", nav_kernels: "Kernels", nav_dev: "Developers", nav_eco: "Ecosystem", nav_repo: "Repository ↗", nav_cta: "Get Started",
+    m_nav_why: "Pillars <span>01</span>", m_nav_arch: "Full Stack <span>02</span>", m_nav_vs: "vs ROS <span>03</span>", m_nav_kernels: "Kernels <span>04</span>", m_nav_dev: "Developers <span>05</span>", m_nav_eco: "Ecosystem <span>06</span>", m_nav_repo: "GitHub Repository <span>↗</span>", m_nav_mirror: "AtomGit Mirror <span>↗</span>",
+    hero_eyebrow: "OPEN-SOURCE EMBODIED ROBOT OS",
+    hero_title: "One Open Foundation.<br>Across <em>Every Kernel.</em><br>Into <em>Every Body.</em>",
+    hero_slogan: "Open by Design <span class=\"s-sep\">·</span> Real-Time at Core <span class=\"s-sep\">·</span> Built to Act",
+    hero_lead: "Natively connecting <strong>embodied brains, multimodal LLMs, and world models</strong> above through <strong>DORA zero-copy dataflows</strong>; freely binding to <strong>diverse OS kernels</strong> below across <strong>heterogeneous silicon, low-latency interconnects, and every robot body</strong>.",
+    cta_repo: "Explore on GitHub ↗", cta_repo_short: "GitHub ↗", cta_mirror: "AtomGit Mirror ↗", cta_mirror_short: "AtomGit ↗", cta_start: "Get Started", cta_start_link: "Get Started →", cta_arch: "Explore Full Stack →", cta_partner: "Partner with Us →", cta_partner_short: "Ecosystem",
+    dir_down: "N→S Act", dir_up: "S→N Data",
+    ns_north_short: "▲ NORTHBOUND · Brains / LLMs / World Models / Datasets",
+    ns_south_short: "▼ SOUTHBOUND · Bodies / Sensors / Silicon / NearLink",
+    n_brain: "Embodied Brains", n_brain_s: "VLA / Policies", n_llm: "Foundation LLMs", n_llm_s: "LLM / VLM", n_world: "World Model", n_data: "Datasets",
+    dora_scope_meta: "Toolchains · DORA · General OS · Apache-2.0",
+    spine_t: "DORA Embodied Robot Middleware", spine_s: "Rust zero-copy spine · Toolchains · Real-time safety",
+    k_more: "More Kernels",
+    s_bodies: "Robot Bodies", s_bodies_s: "Humanoid/Dog/Arm",
+    s_sensors: "Sensors & Motors", s_sensors_s: "Cam/LiDAR/Joints",
+    s_silicon: "Compute Silicon", s_link: "NearLink",
+    t1_k: "Silicon & Link", t1_v: "Ascend · Rockchip · NearLink",
+    t2_k: "Kernels & Runtime", t2_v: "Kylin XKernel · OpenHarmony · Linux · DORA",
+    t3_k: "Embodied AI Models", t3_v: "Embodied Brains · VLA Policies · Multimodal LLMs · World Models",
+    why_eyebrow: "01 / CORE PILLARS", why_title: "Open by Design. Real-Time at Core. Built to Act.",
+    why_desc: "Not LLMs bolted onto legacy middleware — an Apache-2.0 open-source OS unifying general OS kernels, DORA zero-copy middleware, and embodied toolchains.",
+    p1_t: "Kernel-Agnostic & Open Across Every Body", p1_d: "Bind freely to <strong>Kylin XKernel, OpenHarmony, or Linux</strong> with native <strong>Ascend / Rockchip</strong> support — while abstracting humanoid, quadruped, wheeled, and arm bodies.",
+    p2_t: "DORA Zero-Copy + NearLink Low-Latency Link", p2_d: "Powered by Rust-native <strong>DORA</strong> shared-memory dataflows, ultra-low-latency <strong>NearLink</strong> wireless interconnect, and NPU acceleration for jitter-free real-time control.",
+    p3_t: "Open Embodied Brains + End-to-End Safety", p3_d: "Open integration for <strong>embodied brains, VLA policies, multimodal LLMs, and world models</strong> — backed by Rust memory safety, kernel isolation, and physical guardrails.",
+    arch_eyebrow: "02 / FULL-STACK CHAIN", arch_title: "North-to-South: one unified open-source embodied stack.",
+    arch_desc: "See how heterogeneous silicon, NearLink, multi-OS kernels, DORA middleware, and toolchains connect diverse embodied brains and LLMs into a closed perception-action-data loop.",
+    pn1_t: "Silicon & NearLink", pn2_t: "Multi-Kernel Base", pn3_t: "KAL Abstraction", pn4_t: "DORA Runtime", pn5_t: "Embodied AI Models",
+    l5_n: "Embodied Brains & Foundation Models", l5_s: "Embodied Brains · VLA Policies · Multimodal LLMs · World Models",
+    l4_n: "DORA Zero-Copy Dataflow Runtime", l4_s: "Rust shared memory · Deterministic scheduling · Safety guardrails",
+    l3_n: "Kernel Abstraction Layer (KAL)", l3_s: "Decouples kernels · Zero-rewrite portability · Modular footprint",
+    l2_n: "Pluggable OS Kernels", l2_s: "Kylin XKernel · OpenHarmony · Linux · Custom RTOS",
+    l1_n: "Compute Silicon & NearLink", l1_s: "Ascend NPU · Rockchip SoC · NearLink ultra-low-latency link",
+    vs_eyebrow: "03 / ARCHITECTURAL COMPARISON", vs_title: "Why embodied AI outgrows legacy ROS + Linux.",
+    vs_desc: "ROS + Linux defined the previous generation of robotics, but struggles with multi-kernel autonomy, high-frequency multimodal AI, and heterogeneous silicon.",
+    vs_th1: "Dimension", vs_th2: "Legacy ROS / ROS 2 + Linux", vs_th3: "DoraOS Embodied Robot OS",
+    km_eyebrow: "04 / MULTI-KERNEL MATRIX", km_title: "Run DoraOS on the kernel your hardware demands.",
+    km_desc: "Neutral compatibility serving both open-source Linux workflows and industrial/domestic real-time kernel requirements.",
+    th_k: "Target Kernel", th_s: "Primary Use Cases", th_b: "Integration", th_st: "Status",
+    km1_s: "General robotics R&D, open-source community, x86 / ARM platforms", km1_b: "Native kernel binding",
+    km2_n: "Kylin XKernel", km2_s: "Primary focus · Critical industry, manufacturing, and controllable robotics deployments",
+    km3_n: "OpenHarmony", km3_s: "OpenHarmony device ecosystem and next-generation intelligent robots",
+    km4_n: "Custom / RTOS Kernels", km4_s: "Specialized embedded controllers or proprietary OEM kernels", km4_b: "Open Porting Guide",
+    km_kal: "Unified KAL binding", st_focus: "Primary · Supported", st_ok: "Supported", st_prev: "Preview", st_open: "Extensible",
+    dev_eyebrow: "05 / DEVELOPER WORKBENCH", dev_title: "Two config lines to switch kernels. Zero rewrites above.",
+    dev_desc: "Switch kernel targets below — upper-layer embodied brains, multimodal LLMs, and DORA dataflow nodes remain untouched.",
+    zero_badge: "Upper-layer code: 0 lines changed", copy_btn: "Copy", copy_done: "Copied",
+    wb_foot: "Highlighted lines show the only change needed · GitHub: github.com/doraos-labs/DoraOS · Mirror: atomgit.com/doraos/DoraOS",
+    dl1_t: "Quick Start Guide", dl1_d: "Clone the repository and run your first DORA embodied execution loop.",
+    dl2_t: "Kernel Porting Guide", dl2_d: "Implement the KAL interface to bring DoraOS to your kernel and board.",
+    dl3_t: "Open-Source Repository (Apache-2.0)", dl3_d: "Primary repo on AtomGit & synced on github.com/doraos-labs/DoraOS · Browse source, open issues, and contribute PRs.", dl3_short: "GitHub Repository ↗", dl3_mirror: "AtomGit Repository ↗",
+    eco_eyebrow: "06 / ECOSYSTEM", eco_title: "Neutral, open, and built with the robotics ecosystem.",
+    eco_desc: "Choose your role below to see how DoraOS works with developers, robot OEMs, kernel/silicon partners, and investors.",
+    cb1_d: "Neutral and open — enabling every leading OS kernel and silicon platform to power embodied intelligence.",
+    cb2_d: "Standardized OS foundation, cross-body software reuse, and engineering support from prototype to production.",
+    cb_oem: "YOUR ROBOT BRAND",
+    r_oem: "Robot OEMs & Integrators", r_dev: "Developers", r_kernel: "Kernel & Silicon Partners", r_inv: "Investors & Institutions",
+    cta_eyebrow: "GET INVOLVED", cta_h2: "Build the open OS for physical intelligence.",
+    cta_p: "Explore the open-source repository to contribute, or submit our online partnership form to connect directly with the DoraOS team.",
+    cta_form_btn: "Open Partnership Form ↗",
+    cta_hint: "License: Apache-2.0 · Submissions go directly to the DoraOS ecosystem team",
+    cta_b1: "GitHub ↗", footer_form: "Partnership Form ↗",
+    foot_p: "One Open Foundation. Across Every Kernel. Into Every Body. Open by Design. Real-Time at Core. Built to Act.",
+    f_h1: "System", f_h2: "Developers", f_h3: "Ecosystem"
+  }
+};
+
+const LAYERS = {
+  l5: {
+    tag: "L5 · EMBODIED BRAINS & MODELS",
+    zh: { title: "具身大脑与大模型层", desc: "模型中立、开放包容的北向智能层，不绑定任何单一厂商或模型——支持自由接入海内外各类具身大脑、VLA 端到端策略、多模态大模型与世界模型，让机器人听懂指令、看懂环境、自主拆解长程任务。", bullets: ["开放接入海内外各类具身大脑与 VLA 端到端策略模型，覆盖空间理解、精细操作与长程任务规划", "无缝集成多模态大模型（VLM）、推理大模型（LLM）与世界模型，支持端云协同调度", "多 Agent 编排与可复用技能包，模型节点支持自由热替换，一次构建跨本体共享"] },
+    en: { title: "Embodied Brains & Foundation Models", desc: "A model-neutral northbound intelligence layer with zero single-vendor lock-in — freely plug in diverse embodied brains, VLA policies, multimodal LLMs, and world models.", bullets: ["Open integration for diverse embodied brains and VLA end-to-end policies across spatial reasoning and manipulation", "Seamless multimodal LLM (VLM), reasoning LLM, and world model support with edge-cloud orchestration", "Swappable model nodes and reusable multi-agent skill packages across robot bodies"] },
+    tags: ["EMBODIED BRAINS", "VLA POLICIES", "MULTIMODAL LLMS", "WORLD MODELS", "MODEL-NEUTRAL"]
+  },
+  l4: {
+    tag: "L4 · DORA DATAFLOW RUNTIME",
+    zh: { title: "DORA 核心数据流运行时", desc: "以 Rust 原生构建的 DORA（Dataflow-Oriented Robotic Architecture）为核心，用零拷贝共享内存取代传统网络序列化，实现极致流畅的感知—控制闭环。", bullets: ["Rust 原生零拷贝共享内存通信，高分辨率视觉与点云传输告别延迟抖动", "支持 Rust / Python / C++ 多语言节点混编，兼顾算法效率与底层性能", "内置物理世界实时安全护栏、故障隔离与异常降级策略"] },
+    en: { title: "DORA Zero-Copy Dataflow Runtime", desc: "Built on Rust-native DORA (Dataflow-Oriented Robotic Architecture), replacing heavy serialization with zero-copy shared memory.", bullets: ["Rust-native zero-copy shared memory eliminating multimodal latency jitter", "Polyglot nodes in Rust, Python, and C++ for seamless AI + control collaboration", "Built-in physical safety guardrails, fault isolation, and fallback"] },
+    tags: ["DORA", "RUST NATIVE", "ZERO-COPY", "SAFETY GUARDRAILS"]
+  },
+  l3: {
+    tag: "L3 · KERNEL ABSTRACTION LAYER",
+    zh: { title: "统一内核抽象层（KAL）", desc: "DoraOS 实现“内核无关”的关键枢纽：把进程、线程、IPC、实时时钟与设备驱动抽象为标准接口，让上层 DORA 与大模型应用完全感知不到底层内核切换。", bullets: ["统一内核绑定标准，屏蔽麒麟 XKernel、OpenHarmony 与 Linux 底层差异", "组件化按需裁剪，灵活适配从轻量端侧控制器到高算力整机平台", "开放 Porting Guide 移植规范，支持厂商快速接入自有内核"] },
+    en: { title: "Kernel Abstraction Layer (KAL)", desc: "The abstraction bridge that makes DoraOS kernel-agnostic, standardizing IPC, scheduling, timers, and drivers across OS kernels.", bullets: ["Unified binding decoupling Kylin XKernel, OpenHarmony, and Linux", "Modular footprint scaling from edge controllers to high-compute robots", "Open Porting Guide enabling fast integration of custom RTOS kernels"] },
+    tags: ["KAL INTERFACE", "0-REWRITE", "MODULAR", "PORTABLE"]
+  },
+  l2: {
+    tag: "L2 · PLUGGABLE OS KERNELS",
+    zh: { title: "多内核操作系统底座", desc: "中立承接多种主流与国产操作系统内核。研发阶段可用 Linux，工业与政企交付可无缝切换麒麟软件 XKernel 或开源鸿蒙内核，彻底摆脱单一生态锁定。", bullets: ["深度适配麒麟软件 XKernel 内核，满足关键行业与工业级安全可控需求", "适配开源鸿蒙（OpenHarmony）内核，打通分布式泛终端生态协同", "完整兼容标准与实时 Linux 内核，无缝承接全球开源机器人社区"] },
+    en: { title: "Pluggable OS Kernels", desc: "Neutral support for mainstream and domestic kernels — develop on Linux and deploy on Kylin XKernel or OpenHarmony without rewriting your stack.", bullets: ["Kylin XKernel binding for industrial reliability and controllable security", "OpenHarmony kernel support for distributed smart-device ecosystems", "Full standard & RT-Preempt Linux compatibility for open-source workflows"] },
+    tags: ["KYLIN XKERNEL", "OPENHARMONY", "LINUX", "CUSTOM RTOS"]
+  },
+  l1: {
+    tag: "L1 · COMPUTE SILICON & NEARLINK",
+    zh: { title: "异构算力与高速联接层", desc: "原生打通国产高算力芯片、高能效端侧主控与新一代超低时延星闪无线联接，释放硬件极限性能，构筑自主可控的具身智能软硬底座。", bullets: ["适配昇腾（Ascend）AI 算力，加速具身大脑、VLA 策略与多模态大模型的端侧及边缘推理", "适配瑞芯微（Rockchip）高能效机器人主控平台，覆盖视觉感知与运动控制", "集成星闪（NearLink）超低时延、强抗干扰无线联接，赋能灵巧手、外设与多机协同"] },
+    en: { title: "Heterogeneous Compute & NearLink", desc: "Native hardware enablement across AI accelerators, edge robotics SoCs, and next-gen NearLink wireless interconnect.", bullets: ["Ascend NPU acceleration for edge embodied brains, VLA policies, and multimodal LLM inference", "Rockchip high-efficiency robotics SoCs for vision perception and real-time control", "NearLink ultra-low-latency, anti-interference wireless link for sensors and multi-robot sync"] },
+    tags: ["ASCEND 昇腾", "ROCKCHIP 瑞芯微", "NEARLINK 星闪", "HETEROGENEOUS"]
+  }
+};
+
+const VS_ROWS = [
+  {
+    zh: { dim: "时代定位", ros: "面向传统规则控制时代的机器人通信中间件，AI 能力依赖后期外挂", dora: "<strong>面向具身智能与大模型时代</strong>的原生开源操作系统，全栈为智能体执行重构" },
+    en: { dim: "Era & Purpose", ros: "Communication middleware built for rule-based robotics; AI bolted on later", dora: "<strong>Native embodied AI OS</strong> architected end-to-end for foundation models and autonomous action" }
+  },
+  {
+    zh: { dim: "底层内核依赖", ros: "深度绑定单一 Linux 生态，切换国产内核或专用实时内核迁移成本极高", dora: "<strong>多内核无关（KAL）</strong>：自由绑定麒麟 XKernel、开源鸿蒙、Linux 等，上层代码 0 修改" },
+    en: { dim: "Kernel Lock-in", ros: "Tightly coupled to Linux; migrating to domestic or RTOS kernels requires heavy rewrites", dora: "<strong>Kernel-agnostic (KAL)</strong>: bind to Kylin XKernel, OpenHarmony, or Linux with zero upper-layer changes" }
+  },
+  {
+    zh: { dim: "数据流与实时性", ros: "基于 DDS 网络序列化通信，高清视觉、点云等大张量传输易产生拷贝开销与抖动", dora: "基于 <strong>DORA 零拷贝共享内存</strong>，Rust 原生低时延高吞吐，运行更实时、拒绝丢帧" },
+    en: { dim: "Dataflow Latency", ros: "DDS network serialization adds copy overhead and jitter on high-rate vision & point clouds", dora: "<strong>DORA zero-copy shared memory</strong> in Rust — deterministic low latency, real-time at core" }
+  },
+  {
+    zh: { dim: "大模型与具身大脑", ros: "多以独立 Python 脚本外挂调用，大模型推理节奏与高频控制难以协同", dora: "模型中立，开放打通<strong>各类具身大脑、VLA 策略、多模态大模型与世界模型</strong>，支持端云协同与热替换" },
+    en: { dim: "Embodied Brains", ros: "Ad-hoc external scripts; hard to coordinate LLM/VLA inference with high-frequency control", dora: "Model-neutral support for <strong>embodied brains, VLA policies, multimodal LLMs &amp; world models</strong>" }
+  },
+  {
+    zh: { dim: "国产算力与联接", ros: "面向国外传统生态，昇腾/瑞芯微 NPU 与星闪无线总线需大量手工移植", dora: "原生适配 <strong>昇腾、瑞芯微</strong>异构算力与 <strong>星闪（NearLink）</strong>超低时延无线联接" },
+    en: { dim: "Silicon & Link", ros: "Legacy ecosystem focus; Ascend/Rockchip NPUs and NearLink require manual porting", dora: "Out-of-the-box support for <strong>Ascend, Rockchip</strong> silicon and <strong>NearLink</strong> low-latency wireless" }
+  },
+  {
+    zh: { dim: "系统与物理安全", ros: "C++ 历史包袱重、内存安全隐患多，缺少统一的物理执行安全护栏", dora: "<strong>Rust 内存安全 + 麒麟等可信内核隔离 + 物理安全护栏</strong>，让每次行动更可靠" },
+    en: { dim: "System Safety", ros: "Legacy C++ memory risks and fragmented safety mechanisms across nodes", dora: "<strong>Rust memory safety + trusted kernel isolation + physical guardrails</strong>, built to act reliably" }
+  }
+];
+
+const ROLES = {
+  oem: {
+    eyebrow: "FOR ROBOT OEMS & INTEGRATORS",
+    zh: { t: "降低跨机型与多内核交付成本，加速规模化落地", d: "一套 DoraOS 覆盖多款机器人本体，同时满足国内外客户对 Linux、麒麟 XKernel 与开源鸿蒙等不同底层内核的合规和实时性要求。", b1: "预约技术与商业对接", b2: "查看内核兼容矩阵", pts: ["跨本体复用算法与技能包，新机型软件适配周期大幅缩短", "自由切换 Linux / 国产内核，满足工业与政企客户底层要求", "获得 Powered by DoraOS 联合品牌与量产级工程支持"] },
+    en: { t: "Cut per-model software costs and ship across any kernel", d: "Run one DoraOS foundation across your entire robot lineup while meeting Linux, Kylin XKernel, and OpenHarmony deployment requirements.", b1: "Schedule Technical Briefing", b2: "View Kernel Matrix", pts: ["Reuse skills and policies across humanoid, wheeled, and arm models", "Switch between Linux and domestic/RTOS kernels without rewrites", "Co-brand with Powered by DoraOS and production engineering support"] }
+  },
+  dev: {
+    eyebrow: "FOR OPEN-SOURCE DEVELOPERS",
+    zh: { t: "清晰架构、开源透明，专注具身智能创新本身", d: "告别碎片化底层配置。用统一的数据流与模块化接口快速构建感知、大模型推理与运动控制节点，参与开源社区共建。", b1: "前往 Quick Start", b2: "浏览开源仓库", pts: ["Apache-2.0 开源代码与架构 RFC 透明演进，欢迎提交 PR 与硬件驱动", "同一套代码本地 Linux 调试，一键部署至目标内核设备", "丰富的示例闭环、仿真接口与多内核移植手册"] },
+    en: { t: "Clean architecture, open source from day one", d: "Skip fragmented low-level plumbing. Build perception, agent reasoning, and motion nodes with one modular workflow.", b1: "Go to Quick Start", b2: "Explore Repository", pts: ["Apache-2.0 open source codebase and transparent RFC governance", "Develop locally on Linux, deploy to target kernels with zero rewrites", "Starter loops, simulation bridges, and complete Porting Guides"] }
+  },
+  kernel: {
+    eyebrow: "FOR KERNEL & SILICON PARTNERS",
+    zh: { t: "中立共生，让你的内核与芯片成为具身智能首选底座", d: "DoraOS 坚持中立的中间层定位，通过标准 KAL 抽象层与内核厂商、国产芯片伙伴共建生态，共同拓展机器人增量市场。", b1: "申请生态兼容合作", b2: "查看 KAL 抽象规范", pts: ["DoraOS on [Kernel] 联合品牌与官方兼容矩阵展示", "共建内核抽象绑定与板级支持包（BSP）", "联合开发者社区推广与行业示范方案共创"] },
+    en: { t: "Neutral partnership expanding your robotics ecosystem", d: "DoraOS remains kernel-neutral, partnering with OS kernel teams and silicon vendors via KAL to unlock embodied robotics workloads.", b1: "Join Partner Program", b2: "Inspect KAL Spec", pts: ["Official DoraOS on [Kernel] co-branding and matrix listing", "Joint KAL binding and board support package (BSP) engineering", "Co-marketing across developer communities and industry showcases"] }
+  },
+  investor: {
+    eyebrow: "FOR INVESTORS & INDUSTRY INSTITUTIONS",
+    zh: { t: "具身智能时代的通用操作系统基础设施", d: "跳过单一硬件整机的同质化竞争，卡位“多内核 × 多本体”双向解耦的操作系统中间层，构建开源开发者与产业生态的长期网络效应。", b1: "联系核心团队", b2: "查看系统架构", pts: ["做“卖水人”与底座：跨本体通用，分享全行业出货增长红利", "多内核无关壁垒：同时承接全球开源 Linux 与国内自主可控内核需求", "开源社区 + 厂商联合交付双轮驱动，沉淀高粘性技能与生态标准"] },
+    en: { t: "Foundational OS infrastructure for the embodied AI era", d: "Positioned at the decoupled connecting layer between diverse kernels and robot bodies — building enduring platform network effects.", b1: "Contact Leadership", b2: "Explore Architecture", pts: ["Horizontal OS platform capturing growth across all robot form factors", "Kernel-agnostic moat bridging global Linux and domestic/RTOS markets", "Open-source developer flywheel paired with OEM production adoption"] }
+  }
+};
+
+const CODE_DATA = {
+  linux: { kernel: "linux", compute: "rockchip-rk3588", link: "nearlink", cmd: "doraos up --kernel linux ./doraos.yaml" },
+  xkernel: { kernel: "kylin-xkernel", compute: "ascend-310p", link: "nearlink", cmd: "doraos up --kernel xkernel ./doraos.yaml" },
+  openharmony: { kernel: "openharmony", compute: "ascend-edge", link: "nearlink", cmd: "doraos up --kernel openharmony ./doraos.yaml" }
+};
+
+let lang = "zh";
+let northIdx = 0, northKey = "brain";
+let southIdx = 0, southKey = "bodies";
+let activeNsKernel = "xkernel";
+let flowDir = "down";
+let activeLayer = "l5";
+let activeCode = "xkernel";
+let activeRole = "oem";
+let activeRepoSrc = "atomgit";
+let theme = "light";
+
+const REPO_URLS = {
+  atomgit: { web: "https://atomgit.com/doraos/DoraOS", git: "https://atomgit.com/doraos/DoraOS.git" },
+  github: { web: "https://github.com/doraos-labs/DoraOS", git: "https://github.com/doraos-labs/DoraOS.git" }
+};
+
+const NORTH_LABELS = {
+  zh: { brain: "具身大脑", llm: "多模态大模型", world: "世界模型", dataset: "具身数据集" },
+  en: { brain: "Embodied Brains", llm: "Multimodal LLMs", world: "World Model", dataset: "Datasets" }
+};
+const SOUTH_LABELS = {
+  zh: { bodies: "机器人本体", sensors: "传感与执行", silicon: "昇腾 / 瑞芯微", nearlink: "星闪 NearLink" },
+  en: { bodies: "Robot Bodies", sensors: "Sensors & Motors", silicon: "Ascend / Rockchip", nearlink: "NearLink" }
+};
+const NS_KERNELS = {
+  xkernel: { zh: "麒麟 XKernel", en: "Kylin XKernel" },
+  openharmony: { zh: "OpenHarmony", en: "OpenHarmony" },
+  ubuntu: { zh: "Ubuntu (Linux)", en: "Ubuntu (Linux)" },
+  more: { zh: "自定义 / RTOS 内核", en: "Custom / RTOS" }
+};
+
+function drawTrace(groupId, activeIndex, isTop, dir) {
+  const xs = [50, 150, 250, 350];
+  const g = document.getElementById(groupId);
+  let html = "";
+  xs.forEach((x, i) => {
+    const d = isTop
+      ? `M ${x} 0 C ${x} 20, 200 16, 200 36`
+      : `M 200 0 C 200 20, ${x} 16, ${x} 36`;
+    if (i !== activeIndex) html += `<path class="trace-idle" d="${d}"/>`;
+  });
+  const ax = xs[activeIndex];
+  let flowD;
+  if (dir === "down") {
+    flowD = isTop
+      ? `M ${ax} 0 C ${ax} 20, 200 16, 200 36`
+      : `M 200 0 C 200 20, ${ax} 16, ${ax} 36`;
+  } else {
+    flowD = isTop
+      ? `M 200 36 C 200 16, ${ax} 20, ${ax} 0`
+      : `M ${ax} 36 C ${ax} 16, 200 20, 200 0`;
+  }
+  const isFirstLeg = (dir === "down" && isTop) || (dir === "up" && !isTop);
+  const keyPoints = isFirstLeg ? "0;1;1" : "0;0;1";
+  const keyTimes = "0;0.5;1";
+  const opValues = isFirstLeg ? "0;1;1;0;0" : "0;0;1;1;0";
+  const opTimes = isFirstLeg ? "0;0.05;0.45;0.5;1" : "0;0.5;0.55;0.95;1";
+  const arrowCls = isFirstLeg ? "trace-arrow trace-arrow-first" : "trace-arrow trace-arrow-second";
+
+  html += `<path class="trace-active" d="${flowD}"/>`;
+  html += `<path class="trace-flow" d="${flowD}"/>`;
+  /* Clean single relaying signal dot using Design Tokens (zero neon glow) */
+  html += `<g class="trace-packet">
+    <circle r="4.5" fill="var(--color-primary-soft)" stroke="var(--color-primary)" stroke-width="1.2"/>
+    <circle r="2.2" fill="var(--color-accent)"/>
+    <animateMotion dur="2.2s" repeatCount="indefinite" calcMode="linear" path="${flowD}" keyPoints="${keyPoints}" keyTimes="${keyTimes}"/>
+    <animate attributeName="opacity" dur="2.2s" repeatCount="indefinite" values="${opValues}" keyTimes="${opTimes}"/>
+  </g>`;
+
+  if (dir === "down") {
+    const tipX = isTop ? 200 : ax;
+    const srcX = isTop ? ax : 200;
+    html += `<circle cx="${srcX}" cy="2.5" r="2.6" fill="var(--color-primary)"/>`;
+    html += `<path class="${arrowCls}" d="M ${tipX - 5} 28 L ${tipX} 34.5 L ${tipX + 5} 28"/>`;
+  } else {
+    const tipX = isTop ? ax : 200;
+    const srcX = isTop ? 200 : ax;
+    html += `<circle cx="${srcX}" cy="33.5" r="2.6" fill="var(--color-primary)"/>`;
+    html += `<path class="${arrowCls}" d="M ${tipX - 5} 8 L ${tipX} 1.5 L ${tipX + 5} 8"/>`;
+  }
+  g.innerHTML = html;
+}
+
+function renderNS() {
+  drawTrace("topTraces", northIdx, true, flowDir);
+  drawTrace("botTraces", southIdx, false, flowDir);
+
+  const nName = NORTH_LABELS[lang][northKey];
+  const sName = SOUTH_LABELS[lang][southKey];
+  const kName = NS_KERNELS[activeNsKernel][lang];
+
+  if (flowDir === "down") {
+    document.getElementById("nsReadout").innerHTML = `<b>${nName}</b> → DoraOS [DORA · ${kName}] → <b>${sName}</b>`;
+    document.getElementById("nsDirBadge").textContent = lang === "zh" ? "北 → 南 · 执行闭环" : "N → S · EXECUTION";
+  } else {
+    document.getElementById("nsReadout").innerHTML = `<b>${sName}</b> → DoraOS [DORA · ${kName}] → <b>${nName}</b>`;
+    document.getElementById("nsDirBadge").textContent = lang === "zh" ? "南 → 北 · 数据回流" : "S → N · DATA LOOP";
+  }
+}
+
+function renderVs() {
+  const rosLabel = lang === "zh" ? "传统 ROS / ROS 2 + Linux" : "Legacy ROS / ROS 2 + Linux";
+  const doraLabel = lang === "zh" ? "DoraOS 具身智能操作系统" : "DoraOS Embodied Robot OS";
+  document.getElementById("vsTableBody").innerHTML = VS_ROWS.map(r => {
+    const d = r[lang];
+    return `<tr><td class="vs-dim">${d.dim}</td><td class="vs-ros">${d.ros}</td><td class="vs-dora">${d.dora}</td></tr>`;
+  }).join("");
+  document.getElementById("vsCardsMobile").innerHTML = VS_ROWS.map(r => {
+    const d = r[lang];
+    return `<div class="vs-card"><div class="vs-card-head">${d.dim}</div><div class="vs-card-row is-ros"><span>${rosLabel}</span>${d.ros}</div><div class="vs-card-row is-dora"><span>${doraLabel}</span>${d.dora}</div></div>`;
+  }).join("");
+}
+
+function layerDetailHtml(key) {
+  const d = LAYERS[key];
+  const l = d[lang];
+  return `
+    <div>
+      <span class="mono" style="color:var(--color-primary)">${d.tag}</span>
+      <h3>${l.title}</h3>
+      <p>${l.desc}</p>
+      <ul class="arch-list">${l.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+    </div>
+    <div class="arch-tags">${d.tags.map(t => `<span>${t}</span>`).join("")}</div>`;
+}
+
+function renderArch() {
+  document.getElementById("archDetail").innerHTML = layerDetailHtml(activeLayer);
+  document.querySelectorAll("#archStack .arch-item").forEach(item => {
+    const k = item.dataset.layer;
+    const isAct = k === activeLayer;
+    item.classList.toggle("is-open", isAct);
+    item.querySelector(".arch-btn").classList.toggle("active", isAct);
+    item.querySelector(".arch-inline").innerHTML = isAct ? layerDetailHtml(k) : "";
+  });
+}
+
+function renderCode() {
+  const c = CODE_DATA[activeCode];
+  const cloneUrl = lang === "zh" ? REPO_URLS.atomgit.git : REPO_URLS.github.git;
+  const lines = [
+    `<span class="code-line"><span class="cm"># git clone ${cloneUrl}</span></span>`,
+    `<span class="code-line"><span class="cm"># doraos.yaml — Full-Stack Embodied Execution Loop (Apache-2.0)</span></span>`,
+    `<span class="code-line"><span class="kw">platform</span>:</span>`,
+    `<span class="code-line hl">  <span class="kw">kernel</span>: <span class="st">"${c.kernel}"</span></span>`,
+    `<span class="code-line hl">  <span class="kw">compute</span>: <span class="st">"${c.compute}"</span>   <span class="cm"># Ascend / Rockchip</span></span>`,
+    `<span class="code-line">  <span class="kw">link</span>: <span class="st">"${c.link}"</span>          <span class="cm"># NearLink low-latency bus</span></span>`,
+    `<span class="code-line"> </span>`,
+    `<span class="code-line"><span class="cm"># DORA zero-copy dataflow — 0 lines changed across kernels</span></span>`,
+    `<span class="code-line"><span class="kw">nodes</span>:</span>`,
+    `<span class="code-line">  - <span class="kw">id</span>: <span class="st">"brain"</span>      <span class="kw">model</span>: <span class="st">"embodied-vla / multimodal-llm"</span></span>`,
+    `<span class="code-line">  - <span class="kw">id</span>: <span class="st">"runtime"</span>    <span class="kw">engine</span>: <span class="st">"dora-zero-copy"</span></span>`,
+    `<span class="code-line">  - <span class="kw">id</span>: <span class="st">"actuator"</span>   <span class="kw">guard</span>: <span class="st">"realtime-safety"</span></span>`,
+    `<span class="code-line"> </span>`,
+    `<span class="code-line hl">$ ${c.cmd}</span>`
+  ];
+  document.getElementById("wbCode").innerHTML = lines.join("");
+}
+
+function renderRole() {
+  const r = ROLES[activeRole];
+  const l = r[lang];
+  document.getElementById("roleEyebrow").textContent = r.eyebrow;
+  document.getElementById("roleTitle").textContent = l.t;
+  document.getElementById("roleDesc").textContent = l.d;
+  const b1 = document.getElementById("roleBtn1");
+  const b2 = document.getElementById("roleBtn2");
+  b1.textContent = l.b1;
+  b2.textContent = l.b2;
+  if (activeRole === "dev") {
+    const primaryRepo = lang === "zh" ? REPO_URLS.atomgit.web : REPO_URLS.github.web;
+    b1.href = "#developers"; b1.removeAttribute("target"); b1.removeAttribute("rel");
+    b2.href = primaryRepo; b2.target = "_blank"; b2.rel = "noopener noreferrer";
+  } else {
+    b1.href = "https://doc.weixin.qq.com/smartsheet/form/1_wp_acGcgAAPHSHxtGC6NJ2NQXG0Q42Ew_c363b5"; b1.target = "_blank"; b1.rel = "noopener noreferrer";
+    b2.href = activeRole === "investor" ? "#architecture" : "#kernels"; b2.removeAttribute("target"); b2.removeAttribute("rel");
+  }
+  document.getElementById("rolePoints").innerHTML = l.pts.map(p => `<li>${p}</li>`).join("");
+}
+
+function syncRepoRouting() {
+  const primary = lang === "zh" ? REPO_URLS.atomgit.web : REPO_URLS.github.web;
+  const mirror = lang === "zh" ? REPO_URLS.github.web : REPO_URLS.atomgit.web;
+  document.querySelectorAll("[data-repo-role='primary']").forEach(a => { a.href = primary; });
+  document.querySelectorAll("[data-repo-role='mirror']").forEach(a => { a.href = mirror; });
+}
+
+function renderRepoCloneBar() {
+  document.getElementById("heroCloneCode").textContent = "git clone " + REPO_URLS[activeRepoSrc].git;
+  document.querySelectorAll("#repoSrcTabs .repo-src-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.src === activeRepoSrc);
+  });
+}
+
+function applyLang() {
+  const dict = I18N[lang];
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = lang === "zh" ? "DoraOS — 开源具身智能机器人操作系统" : "DoraOS — Open-Source Embodied AI Robot OS";
+  document.getElementById("langToggle").textContent = lang === "zh" ? "EN" : "中文";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    const k = el.getAttribute("data-i18n-html");
+    if (dict[k]) el.innerHTML = dict[k];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const k = el.getAttribute("data-i18n-placeholder");
+    if (dict[k]) el.setAttribute("placeholder", dict[k]);
+  });
+  activeRepoSrc = lang === "zh" ? "atomgit" : "github";
+  syncRepoRouting(); renderRepoCloneBar(); renderNS(); renderArch(); renderVs(); renderCode(); renderRole();
+}
+
+document.getElementById("langToggle").addEventListener("click", () => {
+  lang = lang === "zh" ? "en" : "zh";
+  applyLang();
+});
+
+const drawer = document.getElementById("mobileDrawer");
+document.getElementById("menuBtn").addEventListener("click", () => {
+  drawer.classList.toggle("open");
+});
+drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => drawer.classList.remove("open")));
+
+document.querySelectorAll("#nsDirToggle .pill-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#nsDirToggle .pill-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    flowDir = btn.dataset.dir;
+    renderNS();
+  });
+});
+
+document.querySelectorAll("#northNodes .node-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#northNodes .node-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    northIdx = Number(btn.dataset.idx);
+    northKey = btn.dataset.key;
+    renderNS();
+  });
+});
+
+document.querySelectorAll("#southNodes .node-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#southNodes .node-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    southIdx = Number(btn.dataset.idx);
+    southKey = btn.dataset.key;
+    renderNS();
+  });
+});
+
+document.querySelectorAll("#kernelPills .k-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#kernelPills .k-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeNsKernel = btn.dataset.k;
+    renderNS();
+  });
+});
+
+document.querySelectorAll("#archStack .arch-item").forEach(item => {
+  item.querySelector(".arch-btn").addEventListener("click", () => {
+    activeLayer = item.dataset.layer;
+    renderArch();
+  });
+});
+
+document.querySelectorAll("#wbTabs .pill-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll("#wbTabs .pill-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeCode = tab.dataset.code;
+    renderCode();
+  });
+});
+
+document.getElementById("copyBtn").addEventListener("click", () => {
+  const txt = document.getElementById("wbCode").innerText;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  const btn = document.getElementById("copyBtn");
+  btn.textContent = I18N[lang].copy_done;
+  setTimeout(() => { btn.textContent = I18N[lang].copy_btn; }, 1600);
+});
+
+document.querySelectorAll("#roleTabs .underline-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll("#roleTabs .underline-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeRole = tab.dataset.role;
+    renderRole();
+  });
+});
+
+/* Hero dual-source (AtomGit / GitHub) clone switcher & copy */
+document.querySelectorAll("#repoSrcTabs .repo-src-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeRepoSrc = btn.dataset.src;
+    renderRepoCloneBar();
+  });
+});
+document.getElementById("heroCopyBtn").addEventListener("click", e => {
+  const cmd = "git clone " + REPO_URLS[activeRepoSrc].git;
+  if (navigator.clipboard) navigator.clipboard.writeText(cmd).catch(() => {});
+  const btn = e.currentTarget;
+  btn.textContent = I18N[lang].copy_done;
+  setTimeout(() => { btn.textContent = I18N[lang].copy_btn; }, 1600);
+});
+
+/* Light / Dark Theme Switcher */
+function applyTheme(nextTheme) {
+  theme = nextTheme;
+  document.documentElement.setAttribute("data-theme", theme);
+  const logoSrc = theme === "dark"
+    ? "assets/doraos-horizontal-cobalt-inverse.svg"
+    : "assets/doraos-horizontal-cobalt.svg";
+  document.querySelectorAll(".brand-logo").forEach(img => { img.src = logoSrc; });
+  try { localStorage.setItem("doraos-theme", theme); } catch (_) {}
+}
+try {
+  const qTheme = new URLSearchParams(location.search).get("theme");
+  const saved = localStorage.getItem("doraos-theme");
+  if (qTheme === "dark" || qTheme === "light") applyTheme(qTheme);
+  else if (saved === "dark" || saved === "light") applyTheme(saved);
+} catch (_) {}
+document.getElementById("themeToggle").addEventListener("click", () => {
+  applyTheme(theme === "dark" ? "light" : "dark");
+});
+
+syncRepoRouting(); renderRepoCloneBar(); renderNS(); renderArch(); renderVs(); renderCode(); renderRole();
+</script>
+</body>
+</html>
